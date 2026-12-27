@@ -1646,3 +1646,15 @@ body:has(.study[inert]) {
   padding: 1px 3px;
   border-radius: 4px;
 }
+#voicePanel label {
+  display: block;
+  margin: 12px 0;
+}
+#voicePanel select {
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#voicePanel .soft {
+  gap: 9px;
+}

@@ -1,4 +1,4 @@
-# Wortzeit · 1.7.0
+# Wortzeit · 1.7.1
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -96,3 +96,9 @@ La primera tarjeta de A dos bandas se balancea una vez y las flechas acompañan 
 - Los identificadores, las respuestas esperadas y el historial de repaso se conservan. Se simplifica Acerca de.
 - Ensayo móvil con python3 navigation_test.py. Comprueba los accesos, la búsqueda de teoría, los filtros sin resultados y el texto de Ajustes. Queda por evaluar la comprensión con alumnos.
 - Referencias de revisión: [W3C, títulos y etiquetas](https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels), [IDS, posición verbal](https://grammis.ids-mannheim.de/terms/view/542) y [IDS, bitten](https://grammis.ids-mannheim.de/verbs/view/400415/1).
+
+## 1.7.1 · Voz alemana
+
+Ajustes permite escuchar una muestra y escoger la voz y la velocidad para todas las actividades. La selección automática ordena las voces alemanas según las etiquetas de calidad del sistema y prioriza las instaladas. La velocidad inicial es la normal del sintetizador. Las voces en línea pueden transmitir la frase a su proveedor. Si una falla, se intenta una voz instalada. Las preferencias de audio se guardan en este dispositivo, fuera de las copias de progreso, y se eliminan al reiniciar. La lista depende del navegador.
+
+Pruebas con python3 speech_test.py y el servidor local del puerto 8111. La síntesis se simula para verificar selección, velocidad, recarga, dictado, pérdida de conexión y reinicio. La comparación auditiva se realiza con Probar voz en el dispositivo.

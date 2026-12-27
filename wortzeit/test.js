@@ -330,3 +330,27 @@ test("Transferencia a otra tarea real sin desplazar vencidas", () => {
   assert.equal(choose().reason, "Un paso más");
   assert.equal(choose().m, 12);
 });
+import { german, selectVoice } from "./speech.js";
+test("Voces locales mejoradas, elección manual y modo sin conexión", () => {
+  const voice = (name, lang, localService = true) => ({
+    name,
+    lang,
+    voiceURI: name,
+    localService,
+  });
+  const voices = [
+    voice("Compact", "de-DE"),
+    voice("Premium", "fr-FR"),
+    voice("Anna (mejorada)", "de_DE"),
+    voice("Neural", "de-DE", false),
+    voice("Anna Premium", "de-DE"),
+  ];
+  const remote = JSON.stringify(["Neural", "Neural", "de-DE"]);
+  assert.equal(german(voices).length, 4);
+  assert.equal(selectVoice(voices, ""), voices[4]);
+  assert.equal(selectVoice(voices.slice(0, 4), ""), voices[2]);
+  assert.equal(selectVoice(voices, remote), voices[3]);
+  assert.equal(selectVoice(voices, remote, false), voices[4]);
+  assert.equal(selectVoice([voices[3]], remote, false), undefined);
+  assert.equal(selectVoice([], remote), undefined);
+});
