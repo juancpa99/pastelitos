@@ -22,14 +22,16 @@ p.set_viewport_size({'width':390,'height':844})
 audit()
 assert p.input_value('#quick')=='B1.2'
 p.wait_for_timeout(550);p.screenshot(path='/tmp/mobile.png')
-act('guide');assert p.locator('details').count()==23;p.locator('summary').nth(8).click();click('[data-a=grammar][data-k="9"]');act('skip');assert 'worden' in p.inner_text('main');act('home');p.wait_for_selector('.hero')
+act('guide');p.fill('#findTopic','Konjunktiv');assert p.locator('details:visible').count()>=1;p.fill('#findTopic','');assert p.locator('details').count()==23;p.locator('summary').nth(8).click();click('[data-a=grammar][data-k="9"]');act('skip');assert 'worden' in p.inner_text('main');act('home');p.wait_for_selector('.hero')
 p.fill('#word','depender');click('#write button.primary')
 assert '¡Correcto!' in p.inner_text('main')
 audit();p.locator('summary').first.click();assert 'von + dativo' in p.inner_text('main');p.locator('summary').first.click()
 click('[data-k="3"]')
+observed=[]
 for i in range(9):
- act('skip');act('grade')
+ p.wait_for_selector('[data-a=skip]');observed.append(p.inner_text('.source'));act('skip');act('grade')
 p.get_by_text('Fin de sesión').wait_for()
+assert sorted(x for x in observed if x!='B1.2')==['A1','A2','B1']
 assert '1 de 10' in p.inner_text('main')
 p.reload();p.wait_for_selector('.goal')
 assert '10 de 10' in p.locator('.goal').get_attribute('aria-label')

@@ -1,4 +1,4 @@
-# Wortzeit · 1.1.0
+# Wortzeit · 1.2.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -43,3 +43,9 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - Nuevo diseño con DM Sans y Fraunces servidas localmente con licencia OFL. Respeta la preferencia de movimiento reducido. La caché 1.1.0 incluye fuentes, gramática y conjugador.
 - Seis pruebas Node. El recorrido Chromium incluye 12 modalidades, cambio de nivel, gramática, consulta de paradigmas, copia y uso sin conexión. Siguen pendientes Safari físico, VoiceOver y comprobación auditiva.
 - Migración local comprobada en Chromium desde 1.0.0 con una respuesta ya guardada y cambio de caché al cerrar y reabrir.
+
+## 1.2.0 · 27/12/2026
+
+- Hoy prioriza repasos y reserva aproximadamente tres de cada diez tarjetas nuevas para niveles previos. Cada tarjeta indica su nivel. En Todos los ejercicios puedes limitar la práctica al nivel elegido.
+- Buscador de gramática por tema o ejemplo y soluciones en la guía.
+- Ajustes para pantallas pequeñas, teclado y controles táctiles. Nueve pruebas Node y recorrido actualizado en Chromium. Pendiente comprobar el teclado nativo de iOS.

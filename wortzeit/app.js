@@ -57,13 +57,72 @@ function notes(v) {
 }
 function guide() {
   show(
-    `<div class="narrow">${btn("back", "← Biblioteca", "link")}<h1>Gramática</h1><p>23 temas de <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto. Los ejercicios son originales. Los niveles son orientativos. Puedes consultar cualquier tema.</p>${btn("grammar", "Practicar " + (d.level || "todos los niveles") + " " + icon("arrow"), "primary", "all")}${lessons.map((l) => `<details><summary>${String(l.num).padStart(2, "0")}　${l.title}</summary><small>${l.level} · Espasa · pp. ${l.pages}</small><p>${l.rule}</p>${btn("grammar", "Practicar este tema", "soft", l.num)}</details>`).join("")}</div>`,
+    `<div class="narrow guidebook">${btn("back", "← Biblioteca", "link")}<h1>Gramática</h1>
+<p>23 temas de <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto. Los niveles son orientativos.</p>
+${btn("grammar", d.level ? "Practicar hasta " + d.level + " " + icon("arrow") : "Practicar todos los niveles", "primary", "all")}
+<input type="search" id="findTopic" aria-label="Buscar tema o ejemplo" placeholder="Buscar por tema, verbo o ejemplo…">
+<p id="topicCount" aria-live="polite"></p>
+${lessons
+  .map(
+    (
+      l,
+    ) => `<details><summary><span>${String(l.num).padStart(2, "0")}</span>${l.title}</summary>
+<small>${l.level} · Espasa · pp. ${l.pages}</small><p>${l.rule}</p>
+${l.tasks.map(([q, h, a]) => `<div class="sample"><span lang="de">${q.includes("___") ? q.replace("___", "<mark>" + a + "</mark>") : q}</span><em>${q.includes("___") ? h : a}</em></div>`).join("")}
+${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</details>`,
+  )
+  .join("")}</div>`,
     "biblioteca",
   );
+  const clean = (s) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim();
+  const nodes = [...main.querySelectorAll("details")];
+  $("#findTopic").oninput = (e) => {
+    const q = clean(e.target.value);
+    nodes.forEach((el) => (el.hidden = !clean(el.textContent).includes(q)));
+    const count = nodes.filter((el) => !el.hidden).length;
+    $("#topicCount").textContent = q
+      ? count === 1
+        ? "1 tema"
+        : count + " temas"
+      : "";
+  };
 }
-
+function practiceQueue(list, level, exact = false) {
+  const random = shuffle(
+    list.filter((c) => !level || !exact || c.v.level === level),
+  );
+  const unique = [...new Map(random.map((c) => [c.v.id, c])).values()];
+  const first = interleave(
+    unique,
+    level,
+    10,
+    0,
+    Math.floor(Math.random() * Math.max(1, levels.indexOf(level))),
+  );
+  const used = new Set(first.map((c) => c.id));
+  return first.concat(
+    interleave(
+      random.filter((c) => !used.has(c.id)),
+      level,
+      10 - first.length,
+      first.length,
+    ),
+  );
+}
 import { regime, verbs, tags, levels, modes, cards, times } from "./content.js";
-import { plan, check, norm, review, recall } from "./memory.js";
+import {
+  dailyPlan,
+  interleave,
+  check,
+  norm,
+  review,
+  recall,
+} from "./memory.js";
 import { read, save, validate } from "./data.js";
 const $ = (s) => document.querySelector(s),
   main = $("main");
@@ -119,16 +178,6 @@ const refresh = () => {
 };
 const day = (x) => new Date(x).toLocaleDateString("sv-SE");
 const today = () => d.log.filter((e) => day(e.time) === day(Date.now()));
-const pool = () =>
-  deck.filter(
-    (c) =>
-      (!d.level || !c.v.level || c.v.level === d.level || d.states[c.id]) &&
-      c.m !== 8 &&
-      (c.m !== 2 ||
-        d.states[c.id] ||
-        c.tense <= ({ A1: 0, A2: 2, B1: 2, "B1.2": 4 }[d.level] ?? 5)),
-  );
-
 const names = {
   hoy: "Hoy",
   biblioteca: "Biblioteca",
@@ -181,19 +230,30 @@ function practiceList() {
 }
 function home() {
   let n = today().length;
-  queue = plan(pool(), d, n >= d.goal ? 5 : d.goal - n);
+  queue = dailyPlan(deck, d, n >= d.goal ? 5 : d.goal - n);
   idx = score = 0;
   answer = null;
   let pending = queue.filter((c) => d.states[c.id]).length;
+  let reinforcement = queue.filter(
+    (c) => !d.states[c.id] && d.level && c.v.level && c.v.level !== d.level,
+  ).length;
   let sub = queue.length
-    ? pending + " de repaso · " + (queue.length - pending) + " nuevas"
+    ? [
+        pending ? pending + " de repaso" : "",
+        queue.length - pending - reinforcement
+          ? queue.length - pending - reinforcement + " nuevas"
+          : "",
+        reinforcement ? reinforcement + " de refuerzo" : "",
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : "Vuelve cuando tengas repasos";
   let date = new Date().toLocaleDateString("es-ES", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  show(`<div class="desk"><div class="hero"><small>${date}</small><div class="top"><h1>${n >= d.goal ? "¡Meta cumplida!" : queue.length ? "Sesión de hoy" : "Todo al día"}</h1><a class="goal" href="#progreso" aria-label="${n} de ${d.goal} respuestas. Ver progreso">${n}<span>/ ${d.goal}</span></a></div>
+  show(`<div class="desk"><div class="hero"><small class="date">${date}</small><div class="top"><h1>${n >= d.goal ? "¡Meta cumplida!" : queue.length ? "Sesión de hoy" : "Todo al día"}</h1><a class="goal" href="#progreso" aria-label="${n} de ${d.goal} respuestas. Ver progreso">${n}<span>/ ${d.goal}</span></a></div>
 ${meter(n, d.goal)}<div class="sub">${sub}</div>
 ${queue.length && n < d.goal ? sheet(queue[0]) : `<div class="end">${flyer}${queue.length ? btn("start", "Practicar " + queue.length + " más " + icon("arrow"), "primary") : btn("mix", "Elegir ejercicio", "primary")}</div>`}</div>${practiceList()}</div>`);
   bindForm();
@@ -204,18 +264,37 @@ function meter(n, total) {
 function sheet(c) {
   choices = shuffle(c.options || []);
   let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
-  return `<section class="study"><div class="ribbon"><small>${modes[c.m]}</small>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : "<b>" + esc(c.v.level || "Personal") + "</b>"}</div>
+  return `<section class="study"><div class="ribbon"><small>${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
 <div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
-<div id="response">${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry"><input id="word" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}"><button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
+<div id="response">${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry"><input id="word" enterkeyhint="done" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}"><button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
 }
 function bindForm() {
+  if ($("#word")) $("#word").addEventListener("focus", fitInput);
+
   if ($("#write"))
     $("#write").onsubmit = (e) => {
       e.preventDefault();
       if ($("#word").value.trim()) reveal($("#word").value);
     };
 }
+function fitInput() {
+  if (
+    !matchMedia("(max-width:760px)").matches ||
+    document.activeElement !== $("#word")
+  )
+    return;
+  requestAnimationFrame(() => {
+    const area = $("#write");
+    if (!area) return;
+    const bounds = area.getBoundingClientRect(),
+      vp = window.visualViewport;
+    const bottom = vp ? vp.offsetTop + vp.height : innerHeight;
+    if (bounds.bottom > bottom - 66)
+      window.scrollBy(0, bounds.bottom - bottom + 66);
+  });
+}
+window.visualViewport?.addEventListener("resize", fitInput);
 function question() {
   answer = null;
   if (idx === queue.length)
@@ -315,7 +394,7 @@ function custom(v) {
 }
 function practice() {
   show(`<div class="narrow"><h1>Práctica libre</h1><p>Elige un tipo de ejercicio. Cuenta para tu objetivo y actualiza los repasos, incluso si practicas antes de tiempo.</p>
-<div class="panel"><label>Ejercicio<select id="mode">${options(modes, String(mode), "Mezcla sin dictado")}</select></label><label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><label>Categoría<select id="ct">${options(tags, "", "Todas")}</select></label>${btn("go", "Practicar hasta 10 tarjetas", "primary wide")}</div>${btn("home", "Volver", "link")}</div>`);
+<div class="panel"><label>Ejercicio<select id="mode">${options(modes, String(mode), "Mezcla sin dictado")}</select></label><label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><label class="exact"><input type="checkbox" id="exact">Solo el nivel elegido</label><label>Categoría<select id="ct">${options(tags, "", "Todas")}</select></label>${btn("go", "Practicar hasta 10 tarjetas", "primary wide")}</div>${btn("home", "Volver", "link")}</div>`);
 }
 function shuffle(a) {
   a = [...a];
@@ -359,7 +438,10 @@ function reveal(input) {
     `<div role="status"><b>${error ? "Para repasar" : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${v.mask ? info(v) : ""}${c.lesson ? `<div class="example"><strong>${c.lesson.title}</strong><p>${c.lesson.rule}</p><small>Espasa · pp. ${c.lesson.pages}</small></div>${audio(c.q.includes("___") ? c.q.replace("___", c.a) : c.q)}` : audio(v.sentence || v.de) + notes(v)}</div>
 ${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8].includes(c.m) ? btn("grade", "Aceptar mi variante", "link", 3) : "") : `<p>¿Cuánto te ha costado?</p><div class="grades">${["Mucho", "Normal", "Poco"].map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
   $("#response button[data-a=grade]").focus({ preventScroll: true });
-  $(".study").scrollIntoView({ block: "nearest" });
+  const section = $(".study");
+  if (section.getBoundingClientRect().height > innerHeight - 100)
+    $("#response").scrollIntoView({ block: "start" });
+  else section.scrollIntoView({ block: "nearest" });
 }
 
 function progress() {
@@ -414,11 +496,11 @@ ${
 function settings() {
   show(
     `<div class="narrow"><h1>Ajustes</h1><form id="prefs" class="panel"><label>Respuestas al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
-<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
+<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. De cada 10 tarjetas nuevas, unas 3 refuerzan niveles anteriores si hay suficientes disponibles. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
 <label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary">Guardar ajustes</button></form>
 <section class="panel"><h2>Copia de seguridad</h2><p>Tu progreso se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo, instalar la app o borrar datos.</p>
 ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<section class="panel"><h2>Wortzeit 1.1</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
+<section class="panel"><h2>Wortzeit 1.2</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
     "ajustes",
   );
   $("#prefs").onsubmit = async (e) => {
@@ -498,8 +580,8 @@ async function action(a, k) {
     case "start":
       begin(
         today().length >= d.goal
-          ? plan(pool(), d, 5)
-          : plan(pool(), d, d.goal - today().length),
+          ? dailyPlan(deck, d, 5)
+          : dailyPlan(deck, d, d.goal - today().length),
       );
       break;
     case "forms":
@@ -517,9 +599,7 @@ async function action(a, k) {
     case "grammar":
       begin(
         k === "all"
-          ? shuffle(
-              drills.filter((c) => !d.level || c.v.level === d.level),
-            ).slice(0, 10)
+          ? practiceQueue(drills, d.level)
           : drills.filter((c) => c.lesson.num === +k),
       );
       break;
@@ -529,30 +609,25 @@ async function action(a, k) {
       break;
     case "practice":
       {
-        let list = shuffle(
-          deck.filter((c) => c.m === +k && (!d.level || c.v.level === d.level)),
+        begin(
+          practiceQueue(
+            deck.filter((c) => c.m === +k),
+            d.level,
+          ),
         );
-        begin([...new Map(list.map((c) => [c.v.id, c])).values()].slice(0, 10));
       }
-
       break;
     case "go": {
       mode = $("#mode").value;
       let lv = $("#lv").value,
         ct = $("#ct").value;
-      if (mode === "10") {
-        ct = "";
-      }
+      if (mode === "10") ct = "";
       if (ct === "U") lv = "";
-      let list = shuffle(
-        deck.filter(
-          (c) =>
-            (mode === "" ? c.m !== 8 : c.m === +mode) &&
-            (!lv || c.v.level === lv) &&
-            c.v.type.includes(ct),
-        ),
+      const matches = deck.filter(
+        (c) =>
+          (mode === "" ? c.m !== 8 : c.m === +mode) && c.v.type.includes(ct),
       );
-      begin([...new Map(list.map((c) => [c.v.id, c])).values()].slice(0, 10));
+      begin(practiceQueue(matches, lv, $("#exact").checked));
       break;
     }
     case "retry": {
