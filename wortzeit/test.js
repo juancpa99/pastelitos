@@ -277,3 +277,56 @@ test("Una lista grande queda acotada y conserva la última ficha tras borrar", (
     list,
   );
 });
+import { streak } from "./habits.js";
+import { patterns, adapt } from "./reinforce.js";
+test("Dos descansos, cambio de hora, repetición y reinicio", () => {
+  const date = (n) => new Date(2026, 2, 27 + n, 18);
+  const state = (days, n) =>
+    streak(
+      days.map((t) => ({ time: date(t) })),
+      date(n),
+    );
+  assert.equal(state([0, 0], 1).count, 1);
+  assert.equal(state([0], 1).ice, 2);
+  assert.equal(state([0], 2).ice, 1);
+  assert.equal(state([0, 3], 3).count, 2);
+  assert.equal(state([0, 3], 3).ice, 0);
+  assert.equal(state([0, 3], 5).count, 0);
+  assert.equal(state([0, 3, 5], 5).best, 2);
+  assert.equal(state([0, 3, 5], 5).ice, 2);
+});
+test("Recaída y recuperación se miden en fechas distintas, sin pista", () => {
+  const entry = (n, error = "", hinted = false) => ({
+    id: "a",
+    error,
+    hinted,
+    time: new Date(2026, 4, n),
+  });
+  const log = [entry(1, "caso"), entry(1, "caso")];
+  const get = () => patterns(log).get("a");
+  assert.equal(get().failed, 1);
+  log.push(entry(2, "caso"), entry(2), entry(3, "", true), entry(4));
+  assert.equal(get().failed, 2);
+  assert.equal(get().correct, 1);
+  log.push(entry(5));
+  assert.equal(get().failed, 0);
+});
+test("Transferencia a otra tarea real sin desplazar vencidas", () => {
+  const a = deck.find((c) => c.id === "sein:0"),
+    b = deck.find((c) => c.id === "haben:0");
+  const d = {
+    log: [1, 2].map((n) => ({
+      id: a.id,
+      time: new Date(2026, 1, n),
+      error: "Fallo",
+    })),
+    states: { [a.id]: { state: 2 } },
+  };
+  const choose = (due = []) =>
+    adapt([b], due, deck, d, new Date(2026, 1, 6))[0];
+  assert.equal(choose().reason, "Refuerzo");
+  assert.equal(choose([a]).id, b.id);
+  d.log.forEach((e) => (e.error = ""));
+  assert.equal(choose().reason, "Un paso más");
+  assert.equal(choose().m, 12);
+});

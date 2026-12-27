@@ -1,4 +1,4 @@
-# Wortzeit · 1.4.0
+# Wortzeit · 1.5.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -70,3 +70,11 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - La demo usa exclusivamente datos sintéticos en memoria, cambia las fechas para presentar los últimos 90 días y se reinicia al recargar. No carga el módulo de almacenamiento ni ofrece importar o exportar datos. El sitio habitual conserva IndexedDB y las claves de 1.3.
 - Para reproducir la prueba se usa Node 22 o superior. simulate.mjs genera una copia sintética mediante dailyPlan y FSRS. Ejecutar node replay.mjs > demo-data.js para reconstruir el registro compacto si cambia el banco de tarjetas. No sustituirlo por datos personales. Ejecutar python3 stress_test.py con los mismos requisitos de ui.py.
 - Perfil de referencia con 20 intentos diarios y 45 fichas personales. Con 1800 respuestas hubo 429 fallos en 120 tarjetas y cinco pendientes. En Chromium a 390 × 844, el alto inicial de Biblioteca pasó de 15 399 a 841 px, Progreso de 80 181 a 1265 px y Gramática de 1730 a 759 px. Medidas del contenido sin desplegar. La simulación prueba navegación y almacenamiento, no eficacia pedagógica.
+
+## 1.5.0 · 27/12/2026
+
+- Una valoración por día local activa la racha. Dos días completos de descanso quedan cubiertos por racha. El tercero rompe la cadena. Los descansos no aumentan el contador.
+- Primera apertura móvil con instrucciones de instalación. Reinicio local con confirmación en Ajustes o mediante #reiniciar. Se borran también las tarjetas propias y la suscripción de esa instalación. La demo queda aislada.
+- Dos fallos de primer intento en fechas diferentes marcan una recurrencia. Dos primeros aciertos posteriores sin ayuda, en días distintos, la resuelven. La cola conserva los vencimientos FSRS y reserva hasta una tarea de refuerzo y otra de transferencia entre las nuevas cuando hay formatos disponibles. Son reglas de producto por evaluar con uso longitudinal.
+- Avisos opcionales mediante el proyecto Vercel wortzeit-push. Se despliega desde el directorio hermano del mismo nombre. Requiere Blob privado, BLOB_READ_WRITE_TOKEN, VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY y CRON_SECRET. El cron se ejecuta una vez al día a partir de las 19 UTC. Hasta 100 suscripciones. El servidor conserva la suscripción, última fecha de actividad comunicada, último aviso y hora de prueba. Desactivar elimina la entrada. La baja en el navegador se depura al recibir 404 o 410 del proveedor. El teléfono debe sincronizar por Internet antes del envío para omitir el aviso. El día del aviso sigue Madrid incluso al viajar.
+- Pruebas adicionales mediante node --test ../wortzeit-push/test.js y python3 habits_test.py. Esta última simula suscripción, entrega y presentación. En iPhone, abrir desde inicio, activar Aviso diario y usar Probar aviso. Queda por verificar en hardware la recepción real y el ciclo programado.

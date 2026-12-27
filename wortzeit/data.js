@@ -19,7 +19,16 @@ async function run(write, value) {
   return new Promise((ok, fail) => {
     let tx = conn.transaction("progress", write ? "readwrite" : "readonly"),
       store = tx.objectStore("progress");
-    let req = write ? store.put(value, "v1") : store.get("v1");
+    const version = store.get("epoch");
+    let req;
+    version.onsuccess = () => {
+      if (write && version.result !== epoch) {
+        tx.abort();
+        return;
+      }
+      if (!write) epoch = version.result;
+      req = write ? store.put(value, "v1") : store.get("v1");
+    };
     tx.oncomplete = () => ok(req.result);
     tx.onabort = () => fail(tx.error);
   });
@@ -95,4 +104,21 @@ export function validate(x, allowed) {
   )
     throw Error();
   return migrate(x);
+}
+// Reject a stale tab after an explicit reset, even before a storage event reaches it.
+let epoch;
+export async function reset() {
+  const conn = await db;
+  return new Promise((ok, fail) => {
+    const tx = conn.transaction("progress", "readwrite");
+    const store = tx.objectStore("progress");
+    const token = crypto.randomUUID();
+    store.clear();
+    store.put(token, "epoch");
+    tx.oncomplete = () => {
+      epoch = token;
+      ok(structuredClone(initial));
+    };
+    tx.onabort = () => fail(tx.error);
+  });
 }

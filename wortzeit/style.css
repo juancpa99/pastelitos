@@ -594,7 +594,7 @@ em,
   display: none;
 }
 #response [role="status"] {
-  animation: arrive 0.22s ease-out;
+  animation: none;
   border-top: 1px solid var(--rule);
   padding: 12px 0;
 }
@@ -1321,5 +1321,179 @@ mark {
 @media (max-width: 355px) {
   .demo {
     font-size: 12px;
+  }
+}
+.daily,
+.week {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.daily {
+  margin: -9px 0 -3px;
+}
+.heat {
+  margin: 0;
+  gap: 5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.heat i {
+  font-size: 17px;
+  font-style: normal;
+}
+.heat .empty {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+.week {
+  padding: 10px 0;
+  font-weight: 600;
+}
+.week span {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.week b {
+  display: block;
+  font-size: 19px;
+  margin-top: 8px;
+}
+dialog {
+  width: min(90%, 400px);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  padding: 24px;
+  border-radius: 22px;
+  max-height: 88dvh;
+  box-shadow: 0 6px var(--ink);
+}
+dialog::backdrop {
+  background: #12142766;
+  backdrop-filter: blur(4px);
+}
+dialog h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+}
+dialog ol {
+  padding-left: 21px;
+}
+dialog li {
+  padding-left: 4px;
+  margin: 12px 0;
+  line-height: 1.4;
+}
+dialog svg {
+  vertical-align: bottom;
+  color: var(--blue);
+}
+dialog .installLogo {
+  float: right;
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  margin: 14px 0 8px 12px;
+}
+dialog .link {
+  margin: 6px 0 0;
+}
+dialog .danger {
+  background: #a12821;
+  color: white;
+}
+.settings .erase {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.settings form {
+  margin-top: 20px;
+}
+.settings .panel {
+  margin: 0;
+  padding: 16px 0;
+}
+.settings .panel h2 {
+  font-size: 21px;
+}
+.settings .soft {
+  margin: 4px 12px 0 0;
+}
+.settings input[type="time"] {
+  min-height: 48px;
+}
+@media (max-width: 760px) {
+  .daily {
+    margin: -7px 0 -5px;
+  }
+  .daily .date {
+    font-size: 10px;
+    letter-spacing: 0.07em;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .daily {
+    justify-content: flex-end;
+    margin: -10px 0 -3px;
+  }
+  .daily .date {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0;
+    margin-right: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .right #response [role="status"] > b,
+  .end .heat,
+  .daily .heat:active {
+    display: inline-flex;
+    animation: bloom 0.32s ease-out;
+  }
+  .again #response [role="status"] > b {
+    display: inline-flex;
+    animation: nudge 0.28s ease-out;
+  }
+  .meter > div {
+    animation: paint 0.3s ease-out;
+  }
+  .study .option:active,
+  .study .primary:active {
+    transform: scale(0.965);
+  }
+  dialog[open] {
+    animation: arrive 0.23s ease-out;
+  }
+  @keyframes bloom {
+    0% {
+      transform: scale(0.87);
+    }
+    65% {
+      transform: scale(1.09);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  @keyframes nudge {
+    30% {
+      transform: translateX(-4px);
+    }
+    65% {
+      transform: translateX(3px);
+    }
+  }
+  @keyframes paint {
+    from {
+      opacity: 0.55;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }

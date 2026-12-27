@@ -1,3 +1,4 @@
+import { adapt, patterns } from "./reinforce.js";
 import { fsrs, createEmptyCard } from "./fsrs.js";
 const engine = fsrs({ request_retention: 0.9, enable_fuzz: false });
 export const recall = (card, now = new Date()) =>
@@ -70,8 +71,11 @@ export function plan(pool, { states, log }, limit, now = new Date()) {
     seen = new Set();
   for (let e of log.slice(-100))
     if (e.error) errors.set(e.id, (errors.get(e.id) || 0) + 1);
+  const recurring = due.length ? patterns(log) : new Map();
   let priority = (c) =>
-    recall(states[c.id], now) - 0.03 * (errors.get(c.id) || 0);
+    recall(states[c.id], now) -
+    0.03 * Math.min(5, errors.get(c.id) || 0) -
+    (recurring.get(c.id)?.failed >= 2 ? 0.12 : 0);
   due.sort((a, b) => priority(a) - priority(b));
   let fresh = pool.filter((c) => !states[c.id]);
   // Rotate retrieval formats within a lemma and interleave verbs.
@@ -254,7 +258,7 @@ export function dailyPlan(bank, d, limit, now = new Date()) {
       next[index] = replacement;
     }
   }
-  return [...due, ...next];
+  return [...due, ...adapt(next, due, eligible, d, now)];
 }
 
 // Last attempts carry more weight. Only recent answers from eligible levels count.

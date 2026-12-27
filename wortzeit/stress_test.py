@@ -45,7 +45,8 @@ with tempfile.TemporaryDirectory() as work:
  p.fill('#search','schaffen');assert p.locator('.line').count()>=2
  tab('progreso');act('history');p.wait_for_selector('#issues')
  assert p.input_value('#errorStatus')=='pending'
- assert p.locator('.issue').count()==5
+ pending=sum(bool(e['error']) for e in {row['id']:row for row in data['log']}.values())
+ assert p.locator('.issue').count()==min(pending,5)
  audit()
  p.select_option('#errorStatus','solved');click('[data-move=issues][data-delta="1"]')
  p.select_option('#errorStatus','all')

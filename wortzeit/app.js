@@ -1,3 +1,6 @@
+import { streak, localDay } from "./habits.js";
+import { patterns, followUps } from "./reinforce.js";
+import { bindReminder, checkReminder, clearReminder } from "./reminders.js";
 import { clean, pageOf, mistakes } from "./browse.js";
 import { additional, pairs } from "./pairs.js";
 import { learning, sentenceHint, delayed } from "./memory.js";
@@ -177,7 +180,7 @@ import {
   recall,
 } from "./memory.js";
 const demoMode = new URLSearchParams(location.search).get("demo") === "90";
-const { read, save, validate } = await import(
+const { read, save, validate, reset } = await import(
   demoMode ? "./demo.js" : "./data.js"
 );
 if (demoMode) {
@@ -315,6 +318,77 @@ function practiceList() {
       "",
     )}${btn("mix", "Todos los ejercicios " + icon("arrow"), "link")}</aside>`;
 }
+const installed = () =>
+  matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone === true;
+const ios = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function dialog(title, content, confirmLabel, accept, destructive = false) {
+  const el = document.createElement("dialog");
+  el.setAttribute("aria-labelledby", "dialogTitle");
+  el.innerHTML = `<form method="dialog"><h2 id="dialogTitle">${title}</h2>${content}<button class="primary wide ${destructive ? "danger" : ""}" value="yes">${confirmLabel}</button>${accept ? `<button class="link wide" ${destructive ? "autofocus" : ""} value="no">${destructive ? "Cancelar" : "Ahora no"}</button>` : ""}</form>`;
+  document.body.append(el);
+  el.onclose = () => {
+    el.remove();
+    if (el.returnValue === "yes") accept?.();
+  };
+  el.showModal();
+}
+function installHelp() {
+  const share =
+    '<svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V2m-5 5 5-5 5 5M6 10H3v12h18V10h-3"/></svg>';
+  dialog(
+    "Wortzeit en tu móvil",
+    `<img class="installLogo" src="icon.png" alt=""><p>Ábrela desde la pantalla de inicio y estudia sin conexión.</p><ol>${ios() ? "<li>Abre Wortzeit en Safari.</li><li>Pulsa " + share + " <b>Compartir</b>.</li><li>Elige <b>Añadir a pantalla de inicio</b> y confirma.</li>" : "<li>Abre el menú del navegador.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li>"}</ol>`,
+    "Entendido",
+    () => {},
+  );
+}
+function habitMark() {
+  const s = streak(d.log);
+  return `<button class="heat" data-a="habit" aria-label="Racha de ${s.count} días, ${s.ice} congeladores">🔥 ${s.count} <span aria-hidden="true">${[0, 1].map((i) => '<i class="' + (i >= s.ice ? "empty" : "") + '">🧊</i>').join("")}</span></button>`;
+}
+function showStreak() {
+  const s = streak(d.log);
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const t = new Date();
+    t.setDate(t.getDate() + i - 6);
+    const day = localDay(t);
+    return `<span>${t.toLocaleDateString("es-ES", { weekday: "narrow" })}<b>${s.studied.has(day) ? "🔥" : s.frozen.has(day) ? "🧊" : "·"}</b></span>`;
+  }).join("");
+  dialog(
+    s.count + " " + (s.count === 1 ? "día" : "días") + " de racha",
+    `<div class="week">${days}</div><p>${s.active ? "Hoy ya has practicado." : "Guarda una respuesta para sumar hoy."}</p><p>🧊 ${s.ice} de 2 disponibles · Mejor racha: ${s.best}</p><p>Un congelador protege un día de descanso sin sumar puntos. Al perder la racha vuelves a tener dos.</p>`,
+    "Listo",
+  );
+}
+function askReset() {
+  if (demoMode) return;
+  dialog(
+    "¿Borrar tus datos?",
+    `<p>Se eliminarán ${d.log.length} respuestas, ${d.custom.length} tarjetas personales, la racha, los repasos y los ajustes de esta instalación.</p><p>Esta acción no se puede deshacer.</p>`,
+    "Borrar y volver a B1.2",
+    async () => {
+      try {
+        await clearReminder();
+        d = await reset();
+        localStorage.removeItem("wortzeit.intro");
+        localStorage.setItem("wortzeit.reset", crypto.randomUUID());
+        level = search = cat = shelf = lastVerb = "";
+        bookPage = 0;
+        refresh();
+        history.replaceState(null, "", "#hoy");
+        home();
+        notice("Datos borrados");
+      } catch {
+        notice("Comprueba la conexión y vuelve a intentar el borrado.");
+      }
+    },
+    true,
+  );
+}
+
 function home() {
   let n = today().length;
   queue = dailyPlan(deck, d, n >= d.goal ? 5 : d.goal - n);
@@ -340,7 +414,7 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  show(`<div class="desk"><div class="hero"><small class="date">${date}</small><div class="top"><h1>${n >= d.goal ? "¡Meta cumplida!" : queue.length ? "Sesión de hoy" : "Todo al día"}</h1><a class="goal" href="#progreso" aria-label="${n} de ${d.goal} respuestas. Ver progreso">${n}<span>/ ${d.goal}</span></a></div>
+  show(`<div class="desk"><div class="hero"><div class="daily"><small class="date">${date}</small>${habitMark()}</div><div class="top"><h1>${n >= d.goal ? "¡Meta cumplida!" : queue.length ? "Sesión de hoy" : "Todo al día"}</h1><a class="goal" href="#progreso" aria-label="${n} de ${d.goal} respuestas. Ver progreso">${n}<span>/ ${d.goal}</span></a></div>
 ${meter(n, d.goal)}<div class="sub">${sub}</div>
 ${queue.length && n < d.goal ? sheet(queue[0]) : `<div class="end">${flyer}${queue.length ? btn("start", "Practicar " + queue.length + " más " + icon("arrow"), "primary") : btn("mix", "Elegir ejercicio", "primary")}</div>`}</div>${practiceList()}</div>`);
   bindForm();
@@ -355,7 +429,7 @@ function clue(c) {
 function sheet(c) {
   choices = shuffle(c.options || []);
   let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
-  return `<section class="study"><div class="ribbon"><small>${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
+  return `<section class="study"><div class="ribbon"><small>${c.reason ? c.reason + " · " : ""}${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
 <div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11, 13].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
 <div id="response">${c.m === 12 ? clue(c) : ""}${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry">${c.m === 12 ? '<textarea rows="3" required maxlength="300" id="word" lang="de" aria-label="Tu respuesta" placeholder="Escribe en alemán…" autocorrect="off" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' : `<input id="word" enterkeyhint="done" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}">`}<button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
@@ -403,7 +477,7 @@ function question() {
   answer = null;
   if (idx === queue.length)
     return show(
-      `<section class="narrow end">${flyer}<small>Fin de sesión</small><h1>${score} de ${idx} aciertos</h1><p>Tus próximos repasos ya están programados.</p>${score < idx ? btn("sessionErrors", "Revisar los " + (idx - score) + " fallos de esta sesión", "soft") : ""}${btn("home", "Volver al inicio", "primary")}<a href="#progreso">Ver progreso</a></section>`,
+      `<section class="narrow end">${flyer}<small>Fin de sesión</small><div>${habitMark()}</div><h1>${score} de ${idx} aciertos</h1><p>Tus próximos repasos ya están programados.</p>${score < idx ? btn("sessionErrors", "Revisar los " + (idx - score) + " fallos de esta sesión", "soft") : ""}${btn("home", "Volver al inicio", "primary")}<a href="#progreso">Ver progreso</a></section>`,
     );
   show(
     `<div class="narrow focus"><div class="top"><b>${idx + 1} / ${queue.length}</b>${btn("home", "Salir ×", "link")}</div>${meter(idx, queue.length)}${sheet(queue[idx])}</div>`,
@@ -641,6 +715,11 @@ function consolidation() {
 }
 function coaching() {
   const stats = learning(deck, d);
+  const steps = followUps(deck, d);
+  const challenge = (list) =>
+    list.filter(
+      (c) => !d.level || levels.indexOf(c.v.level) <= levels.indexOf(d.level),
+    ).length;
   const hard = stats.focus,
     reviewable = stats.due;
   const common = hard
@@ -656,14 +735,19 @@ function coaching() {
  <p><b>${stats.consolidated}</b> tarjetas en repaso con un intervalo de al menos una semana.</p></details>
  ${reviewable.length ? btn("due", "Repasar " + Math.min(10, reviewable.length) + " de " + reviewable.length, "primary") : ""}
  ${common.length ? `<p>El ejercicio con más fallos recientes es <b>${modes[hard[0]]}</b> (${hard[1]}).</p>${btn("weak", "Reforzar este ejercicio " + icon("arrow"), "link", hard[0])}` : ""}
+ ${challenge(steps.hard) ? btn("step", "Practicar errores de varios días " + icon("arrow"), "row", "hard") : ""}
+ ${challenge(steps.stretch) ? btn("step", "Un paso más · aplicar lo aprendido " + icon("arrow"), "row", "stretch") : ""}
  </section>`;
 }
 function historyView() {
   const groups = mistakes(d.log, deck);
+  const recurring = patterns(d.log);
+  for (const g of groups) g.recurring = recurring.get(g.id)?.failed >= 2;
   let state = groups.some((g) => g.pending) ? "pending" : "all",
     pg = 0;
   const counts = {
     pending: groups.filter((g) => g.pending).length,
+    repeated: groups.filter((g) => g.recurring).length,
     solved: groups.filter((g) => !g.pending).length,
     all: groups.length,
   };
@@ -675,10 +759,10 @@ function historyView() {
   show(
     `<div class="narrow collection">${btn("toProgress", "← Progreso", "link")}<h1>Errores</h1>
  <input id="findError" type="search" aria-label="Buscar en errores" placeholder="Buscar pregunta o respuesta">
- <div class="filters"><select id="errorStatus" aria-label="Estado">${options({ pending: "Pendientes", solved: "Corregidas", all: "Todas" }, state, "").replace('<option value=""></option>', "")}</select>
+ <div class="filters"><select id="errorStatus" aria-label="Estado">${options({ pending: "Pendientes", repeated: "Recurrentes", solved: "Corregidas", all: "Todas" }, state, "").replace('<option value=""></option>', "")}</select>
  <select id="errorMode" aria-label="Ejercicio">${options(kinds, "", "Ejercicios")}</select></div>
  <div class="top"><p class="muted" id="errorCount" aria-live="polite"></p><button id="reviewErrors" class="link"></button></div>
- <div id="issues"></div></div>`,
+ <p id="recurrenceHelp" class="muted" hidden>Fallaste el primer intento en dos días distintos. Acertar a la primera sin pistas en otros dos días saca la tarjeta de este grupo.</p><div id="issues"></div></div>`,
     "progreso",
   );
   const area = $("#issues");
@@ -690,9 +774,13 @@ function historyView() {
   function render() {
     const q = clean($("#findError").value),
       m = $("#errorMode").value;
+    $("#recurrenceHelp").hidden = state !== "repeated";
     const matches = groups.filter(
       (g) =>
-        (state === "all" || g.pending === (state === "pending")) &&
+        (state === "all" ||
+          (state === "repeated"
+            ? g.recurring
+            : g.pending === (state === "pending"))) &&
         (m === "" || g.card?.m === Number(m)) &&
         g.search.includes(q),
     );
@@ -712,7 +800,7 @@ function historyView() {
       part.items
         .map(
           (g, i) =>
-            `<details class="issue" name="issues"><summary><span><b>${esc(g.last.q)}</b><em>${g.pending ? "Pendiente" : "Corregida"} · ${g.events.length === 1 ? "1 fallo" : g.events.length + " fallos"} · ${stamp(g.last)}</em></span></summary><div class="events"></div></details>`,
+            `<details class="issue" name="issues"><summary><span><b>${esc(g.last.q)}</b><em>${g.recurring ? "Recurrente" : g.pending ? "Pendiente" : "Corregida"} · ${g.events.length === 1 ? "1 fallo" : g.events.length + " fallos"} · ${stamp(g.last)}</em></span></summary><div class="events"></div></details>`,
         )
         .join("") + pager(part, "issues") ||
       "<p>No hay errores con estos filtros.</p>";
@@ -810,12 +898,20 @@ ${consolidation()}
 }
 function settings() {
   show(
-    `<div class="narrow"><h1>Ajustes</h1><form id="prefs" class="panel"><label>Respuestas al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
-<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. El refuerzo empieza con 3 de cada 10 tarjetas nuevas y se ajusta entre 2 y 5 según tus errores si hay niveles inferiores disponibles. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
-<label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary">Guardar ajustes</button></form>
-<section class="panel"><h2>Copia de seguridad</h2><p>Tu progreso se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo, instalar la app o borrar datos.</p>
-${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<section class="panel"><h2>Wortzeit 1.4</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
+    `<div class="narrow settings"><h1>Ajustes</h1><form id="prefs"><label>Ejercicios al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
+<label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label>
+<label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary wide">Guardar ajustes</button></form>
+${
+  demoMode
+    ? ""
+    : `<details id="reminder"><summary>Aviso diario</summary><p>Solo si no has practicado. A partir de las 20 h en Madrid (21 h en verano).</p><p>Se guardan tu suscripción y la fecha de práctica.</p>
+<button class="primary" id="alarmToggle">Activar</button> <button class="soft" id="testNotice" hidden>Probar aviso</button><div id="alarmStatus" role="status"></div></details>
+${installed() ? "" : btn("install", "Instalar Wortzeit " + icon("arrow"), "row")}`
+}
+<section class="panel"><h2>Copia de seguridad</h2><p>Datos guardados en este dispositivo.</p>
+${btn("export", "Exportar", "soft")}${btn("import", "Importar", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
+<details><summary>Acerca de Wortzeit · 1.5</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
+${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")}</div>`,
     "ajustes",
   );
   $("#prefs").onsubmit = async (e) => {
@@ -831,6 +927,7 @@ ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft
       "<p>Los cambios de esta demo son temporales. Al recargar se reinicia la simulación.</p>";
     return;
   }
+  bindReminder($("#reminder"), d);
   $("#file").onchange = async (e) => {
     let file = e.target.files[0];
     if (!file) return;
@@ -896,6 +993,25 @@ async function action(a, k) {
   if (demoMode && ["import", "export"].includes(a)) return;
   let v = all.find((x) => x.id === k);
   switch (a) {
+    case "step":
+      begin(
+        followUps(deck, d)
+          [k].filter(
+            (c) =>
+              !d.level || levels.indexOf(c.v.level) <= levels.indexOf(d.level),
+          )
+          .slice(0, 5),
+      );
+      break;
+    case "install":
+      installHelp();
+      break;
+    case "habit":
+      showStreak();
+      break;
+    case "reset":
+      askReset();
+      break;
     case "home":
       if (location.hash === "#hoy") home();
       else location.hash = "hoy";
@@ -1062,11 +1178,14 @@ async function action(a, k) {
         answer.error = "";
       }
       d.states[id] = review(d.states[id], grade, time);
+      const firstToday = !today().length;
       d.log.push({ ...answer, grade, time });
       answer = null;
       idx++;
       await persist();
       question();
+      if (!demoMode) checkReminder(d).catch(() => {});
+      if (firstToday) notice("🔥 " + streak(d.log).count + " · Día completado");
       break;
     }
     case "export": {
@@ -1091,6 +1210,7 @@ document.addEventListener("visibilitychange", async () => {
     menu.hidden &&
     $(".hero") &&
     !answer &&
+    !document.querySelector("dialog[open]") &&
     !$("#word")?.value
   ) {
     d = await read();
@@ -1103,6 +1223,7 @@ setInterval(() => {
     $(".hero") &&
     !document.hidden &&
     !answer &&
+    !document.querySelector("dialog[open]") &&
     !$("#word")?.value &&
     menu.hidden &&
     !document.querySelector(
@@ -1115,6 +1236,13 @@ setInterval(() => {
   }
 }, 60000);
 function route() {
+  if (location.hash === "#reiniciar" && !demoMode) {
+    settings();
+    history.replaceState(null, "", "#ajustes");
+    askReset();
+    return;
+  }
+
   (
     ({ biblioteca: library, ajustes: settings, progreso: progress })[
       location.hash.slice(1)
@@ -1142,6 +1270,24 @@ try {
   refresh();
   route();
   window.onhashchange = route;
+  if (!demoMode) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === "wortzeit.reset") location.reload();
+    });
+    const remind = () => checkReminder(d).catch(() => {});
+    setInterval(remind, 60000);
+    window.addEventListener("focus", remind);
+    window.addEventListener("online", remind);
+    remind();
+    if ($(".hero") && !installed() && (ios() || navigator.maxTouchPoints > 0)) {
+      try {
+        if (!localStorage.getItem("wortzeit.intro")) {
+          installHelp();
+          localStorage.setItem("wortzeit.intro", "1");
+        }
+      } catch {}
+    }
+  }
 } catch (e) {
   main.textContent =
     "No se pudo abrir el progreso. Permite el almacenamiento local y recarga.";
