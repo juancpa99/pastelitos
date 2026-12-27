@@ -1,4 +1,4 @@
-# Wortzeit · 1.7.4
+# Wortzeit · 1.7.5
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -119,3 +119,8 @@ Pruebas con python3 speech_test.py y el servidor local del puerto 8111. La sínt
 
 - Al abrir Hoy en la app instalada con conexión, tras la pregunta del nombre, se ofrece activar el aviso una vez si falta la suscripción. El permiso se solicita al tocar el botón. Si ya está bloqueado, se explica cómo cambiarlo. La demo y la web en pestaña quedan fuera.
 - prompt_test.py cubre aceptación, aplazamiento, permiso bloqueado y suscripción previa con transporte y permisos simulados.
+
+## 1.7.5 · Pájaro amarillo
+
+- Silueta amarilla sobre fondo oscuro opaco en instalación, favicon y notificaciones. El símbolo interior conserva sus colores originales. Se renuevan las URL del icono sin cambiar la identidad de la aplicación ni el almacenamiento de progreso.
+- Comprobación en iPhone pendiente. El dispositivo puede conservar el icono que guardó al instalar.

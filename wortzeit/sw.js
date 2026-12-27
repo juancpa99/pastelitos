@@ -1,4 +1,4 @@
-const version = "wortzeit-1.7.4";
+const version = "wortzeit-1.7.5";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -29,7 +29,7 @@ self.oninstall = (e) =>
             "fsrs.js",
             "icon.png",
             "apple-touch-icon.png",
-            "wortzeit-512.png",
+            "gold-512.png",
             "app.webmanifest",
             "sans.woff2",
             "display.woff2",
@@ -112,7 +112,7 @@ async function notify(test) {
   await self.registration.showNotification(title, {
     body,
     tag: test ? "wortzeit-test" : "wortzeit-daily",
-    icon: new URL("wortzeit-512.png", self.registration.scope).href,
+    icon: new URL("gold-512.png", self.registration.scope).href,
   });
 }
 self.addEventListener("push", (e) =>
