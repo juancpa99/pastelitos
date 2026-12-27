@@ -1,4 +1,4 @@
-const version = "wortzeit-1.7.3";
+const version = "wortzeit-1.7.4";
 self.oninstall = (e) =>
   e.waitUntil(
     caches

@@ -30,6 +30,7 @@ export async function welcome() {
 }
 export async function clearName() {
   localStorage.removeItem(nameKey);
+  localStorage.removeItem(offered);
   localStorage.removeItem(greeted);
   if ("caches" in window) await caches.delete("local-wortzeit-notices");
 }
@@ -89,6 +90,81 @@ export async function clearReminder() {
       if (n.tag.startsWith("wortzeit-")) n.close();
   } catch {}
 }
+const offered = "wortzeit.reminderOffered";
+const supported = () =>
+  "Notification" in window &&
+  "serviceWorker" in navigator &&
+  "ServiceWorkerRegistration" in window &&
+  "pushManager" in ServiceWorkerRegistration.prototype;
+async function enableReminder(d, inform) {
+  if (!supported()) {
+    inform("En iPhone, abre Wortzeit desde la pantalla de inicio.");
+    return;
+  }
+  if ((await Notification.requestPermission()) !== "granted") {
+    inform("Permite los avisos en tu dispositivo.");
+    return;
+  }
+  const reg = await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise((_, reject) =>
+      setTimeout(() => reject(Error("timeout")), 10000),
+    ),
+  ]);
+  const sub =
+    (await reg.pushManager.getSubscription()) ||
+    (await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey,
+    }));
+  const today = madrid(Date.now()),
+    done = d.log.some((e) => madrid(e.time) === today);
+  await post("enable", sub, done);
+  localStorage.setItem(key, "1");
+  if (done) localStorage.setItem(stamp, today);
+  try {
+    inform(
+      (await welcome()) ? "Aviso activado. Saludo enviado." : "Aviso activado.",
+    );
+  } catch {
+    inform("Aviso activado. No se pudo enviar el saludo.");
+  }
+}
+export async function offerReminder(d, notice) {
+  if (!supported() || !navigator.onLine || localStorage.getItem(offered))
+    return;
+  if (localStorage.getItem(key)) {
+    if (await subscription()) return;
+    localStorage.removeItem(key);
+  }
+  if (
+    !document.querySelector(".hero") ||
+    document.querySelector("dialog[open]")
+  )
+    return;
+  const el = document.createElement("dialog");
+  el.setAttribute("aria-labelledby", "askTitle");
+  const denied = Notification.permission === "denied";
+  el.innerHTML = denied
+    ? `<h2 id="askTitle">Avisos bloqueados</h2><p>Si quieres un recordatorio diario, permite las notificaciones de Wortzeit en los ajustes del dispositivo. Después activa el aviso en la app.</p><button class="primary wide" data-close>Entendido</button>`
+    : `<h2 id="askTitle">¿Te aviso para practicar?</h2><p>Un aviso al día, solo si aún no has practicado.</p>
+  <button class="primary wide" data-enable>Activar notificaciones</button><button class="link wide" data-close>Ahora no</button>`;
+  el.onclose = () => el.remove();
+  el.querySelector("[data-close]").onclick = () => el.close();
+  const button = el.querySelector("[data-enable]");
+  if (button)
+    button.onclick = () => {
+      button.disabled = true;
+      // Keep permission request in the tap handler on iOS.
+      enableReminder(d, notice).catch(() =>
+        notice("No se pudo activar. Inténtalo en Ajustes."),
+      );
+      el.close();
+    };
+  document.body.append(el);
+  el.showModal();
+  localStorage.setItem(offered, "1");
+}
 export function bindReminder(box, d) {
   const toggle = box.querySelector("#alarmToggle"),
     test = box.querySelector("#testNotice"),
@@ -108,42 +184,11 @@ export function bindReminder(box, d) {
     try {
       if (localStorage.getItem(key)) {
         await clearReminder();
+        localStorage.setItem(offered, "1");
         inform("Aviso desactivado.");
         return;
       }
-      if (!(
-        "Notification" in window &&
-        "serviceWorker" in navigator &&
-        "pushManager" in ServiceWorkerRegistration.prototype
-      )) {
-        inform("En iPhone, abre Wortzeit desde la pantalla de inicio.");
-        return;
-      }
-      if ((await Notification.requestPermission()) !== "granted") {
-        inform("Permite los avisos en tu dispositivo.");
-        return;
-      }
-      const reg = await navigator.serviceWorker.ready;
-      const sub =
-        (await reg.pushManager.getSubscription()) ||
-        (await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey,
-        }));
-      const today = madrid(Date.now()),
-        done = d.log.some((e) => madrid(e.time) === today);
-      await post("enable", sub, done);
-      localStorage.setItem(key, "1");
-      if (done) localStorage.setItem(stamp, today);
-      try {
-        inform(
-          (await welcome())
-            ? "Aviso activado. Saludo enviado."
-            : "Aviso activado.",
-        );
-      } catch {
-        inform("Aviso activado. No se pudo enviar el saludo.");
-      }
+      await enableReminder(d, inform);
     } catch {
       inform("No se pudo cambiar el aviso. Comprueba la conexión.");
     } finally {

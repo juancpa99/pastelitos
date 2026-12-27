@@ -1,4 +1,4 @@
-# Wortzeit · 1.7.3
+# Wortzeit · 1.7.4
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -114,3 +114,8 @@ Pruebas con python3 speech_test.py y el servidor local del puerto 8111. La sínt
 
 - El pájaro conserva su disco amarillo dentro de un cuadrado oscuro opaco. Icono de Apple de 180 px y del manifiesto y avisos de 512 px. Ambos se guardan para uso sin conexión. El diseño interior no cambia.
 - El título contiene el saludo. iOS añade el nombre de la app como remitente. El sistema decide cómo representa el icono instalado y puede conservar el anterior.
+
+## 1.7.4 · Permiso de notificaciones
+
+- Al abrir Hoy en la app instalada con conexión, tras la pregunta del nombre, se ofrece activar el aviso una vez si falta la suscripción. El permiso se solicita al tocar el botón. Si ya está bloqueado, se explica cómo cambiarlo. La demo y la web en pestaña quedan fuera.
+- prompt_test.py cubre aceptación, aplazamiento, permiso bloqueado y suscripción previa con transporte y permisos simulados.

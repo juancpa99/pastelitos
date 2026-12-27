@@ -8,6 +8,7 @@ import {
   clearName,
   welcome,
   bindReminder,
+  offerReminder,
   checkReminder,
   clearReminder,
 } from "./reminders.js";
@@ -378,6 +379,7 @@ function introduce() {
     await saveName(name).catch(() =>
       notice("No se pudo guardar el nombre para los avisos."),
     );
+    offerReminder(d, notice).catch(() => {});
     welcome().catch(() =>
       notice("No se pudo enviar el saludo. Prueba en Ajustes."),
     );
@@ -1427,7 +1429,10 @@ try {
       !localStorage.getItem("wortzeit.introduced")
     )
       introduce();
-    else if (installed()) welcome().catch(() => {});
+    else if (installed()) {
+      offerReminder(d, notice).catch(() => {});
+      welcome().catch(() => {});
+    }
     if ($(".hero") && !installed() && (ios() || navigator.maxTouchPoints > 0)) {
       try {
         if (!localStorage.getItem("wortzeit.intro")) {
