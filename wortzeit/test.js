@@ -230,3 +230,50 @@ test("El avance se propone solo con variedad y recuerdo en distintas fechas", ()
   assert(delayed(full, { log, level: "B1.2" }).ready);
   assert(!delayed(full, { log, level: "B2" }).ready);
 });
+import { pageOf, mistakes, clean } from "./browse.js";
+test("Un fallo corregido permanece en el historial pero sale de los pendientes", () => {
+  const events = [
+    {
+      id: "a",
+      error: "Caso",
+      time: 1,
+      q: "Frage",
+      answer: "dem",
+      input: "den",
+    },
+    {
+      id: "b",
+      error: "Forma",
+      time: 2,
+      q: "Fuß",
+      answer: "Fuß",
+      input: "füße",
+    },
+    {
+      id: "a",
+      error: "Caso",
+      time: 3,
+      q: "Frage",
+      answer: "dem",
+      input: "der",
+    },
+    { id: "a", time: 4, error: "" },
+  ];
+  const result = mistakes(events, []);
+  assert.equal(result.length, 2);
+  assert.equal(result[0].pending, false);
+  assert.equal(result[0].events.length, 2);
+  assert.equal(result[0].last.time, 3);
+  assert.equal(result[1].pending, true);
+  assert(result[1].search.includes(clean("FUSS")));
+});
+test("Una lista grande queda acotada y conserva la última ficha tras borrar", () => {
+  const list = Array.from({ length: 1001 }, (_, i) => i);
+  assert.deepEqual(pageOf(list, 200).items, [1000]);
+  assert.equal(pageOf(list.slice(1), 200).page, 199);
+  assert.deepEqual(pageOf([], 10).items, []);
+  assert.deepEqual(
+    Array.from({ length: 201 }, (_, i) => pageOf(list, i).items).flat(),
+    list,
+  );
+});

@@ -1,4 +1,4 @@
-# Wortzeit · 1.3.0
+# Wortzeit · 1.4.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -60,3 +60,13 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - Progreso muestra refuerzo, práctica de puntos débiles y recuerdo en otra fecha. La sesión terminada permite volver a intentar sus fallos. El paso de nivel siempre es voluntario.
 - Pruebas con Node y Chromium según las instrucciones anteriores. Ejecutar también python3 mobile_test.py para verificar el menú, esquemas, frases, pistas, acepciones y caché sin red. Servir únicamente el directorio de la aplicación. La estructura de datos v1 admite el campo opcional hinted en cada respuesta.
 - Pendiente de seguimiento con estudiantes, revisión lingüística independiente, Safari y VoiceOver en dispositivo físico. En verbos polisémicos se practica un paradigma de referencia por acepción. Los usos regionales y algunas alternativas admitidas requieren ampliar la corrección.
+
+## 1.4.0 · 27/12/2026
+
+[Explorar 90 días simulados](https://juancpa99.github.io/pastelitos/wortzeit/?demo=90#progreso)
+
+- Biblioteca abre por niveles y tarjetas personales. Solo se muestra un grupo a la vez. Búsqueda directa y páginas de cinco fichas. La guía reúne los 23 temas en seis bloques.
+- Progreso separa errores pendientes de fallos históricos. Un acierto posterior cierra el pendiente y conserva sus fallos. El historial permite buscar, filtrar por ejercicio y estado, y practicar la selección. Se presentan cinco tarjetas y hasta tres intentos por página desplegada.
+- La demo usa exclusivamente datos sintéticos en memoria, cambia las fechas para presentar los últimos 90 días y se reinicia al recargar. No carga el módulo de almacenamiento ni ofrece importar o exportar datos. El sitio habitual conserva IndexedDB y las claves de 1.3.
+- Para reproducir la prueba se usa Node 22 o superior. simulate.mjs genera una copia sintética mediante dailyPlan y FSRS. Ejecutar node replay.mjs > demo-data.js para reconstruir el registro compacto si cambia el banco de tarjetas. No sustituirlo por datos personales. Ejecutar python3 stress_test.py con los mismos requisitos de ui.py.
+- Perfil de referencia con 20 intentos diarios y 45 fichas personales. Con 1800 respuestas hubo 429 fallos en 120 tarjetas y cinco pendientes. En Chromium a 390 × 844, el alto inicial de Biblioteca pasó de 15 399 a 841 px, Progreso de 80 181 a 1265 px y Gramática de 1730 a 759 px. Medidas del contenido sin desplegar. La simulación prueba navegación y almacenamiento, no eficacia pedagógica.

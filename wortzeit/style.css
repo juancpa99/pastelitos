@@ -1103,3 +1103,223 @@ mark {
 .retention span {
   background: var(--blue);
 }
+.collection #search,
+.collection #findError {
+  margin-top: 14px;
+}
+.collection .top {
+  margin-block: 5px;
+}
+.collection .top p {
+  margin: 8px 0;
+}
+.collection .top .link {
+  margin: 0;
+}
+.collection details,
+.chapter {
+  border-top: 1px solid var(--rule);
+  margin: 0;
+  padding: 0;
+}
+.collection summary,
+.chapterTitle {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  min-height: 54px;
+  font-size: 17px;
+  font-weight: 700;
+  list-style: none;
+}
+.collection summary::-webkit-details-marker {
+  display: none;
+}
+.collection summary::after,
+.chapterTitle::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 6px 4px auto;
+}
+.collection details[open] > summary:after,
+.chapterTitle[aria-expanded="true"]:after {
+  transform: rotate(225deg);
+  margin-bottom: -3px;
+}
+.collection .qty {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.collection .shelf summary::after {
+  margin-left: 5px;
+}
+.collection .current {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--blue);
+}
+.collection .line {
+  padding-block: 10px;
+}
+.collection .line span[lang],
+.collection .line em,
+.issue summary b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.collection .line span[lang] {
+  font-size: 20px;
+}
+.collection .line em {
+  -webkit-line-clamp: 1;
+}
+.pager,
+.reviewNow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 0;
+}
+.pager button {
+  color: var(--blue);
+  font-size: 14px;
+}
+.pager button:disabled {
+  color: var(--muted);
+}
+.pager span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.reviewNow {
+  border-top: 1px solid var(--ink);
+  padding: 16px 0;
+}
+.reviewNow h2,
+.reviewNow p {
+  margin: 0;
+}
+.reviewNow p {
+  font-size: 15px;
+}
+.issue summary em {
+  display: block;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 5px;
+}
+.issue summary span {
+  min-width: 0;
+}
+.issue[open] summary b {
+  -webkit-line-clamp: unset;
+}
+.events {
+  padding-bottom: 12px;
+}
+.event {
+  background: var(--paper);
+  padding: 12px;
+  margin: 6px 0;
+  border-radius: 10px;
+}
+.event p {
+  margin: 6px 0;
+}
+.progress .panel,
+.progress .coach {
+  padding: 14px 0;
+  margin: 6px 0;
+}
+.progress .grid {
+  gap: 0 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.progress .grid .panel {
+  margin: 0;
+  padding: 14px 0 10px;
+}
+.progress .grid h2 {
+  margin: 2px 0;
+  font-size: 30px;
+}
+.progress .coach {
+  border-bottom: 0;
+}
+.progress .coach details {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.progress summary {
+  font-size: 16px;
+}
+.progress .coach h2 {
+  margin-bottom: 2px;
+}
+.chapterTitle {
+  min-height: 60px;
+}
+.chapterTitle[aria-expanded="true"] {
+  color: var(--blue);
+}
+.guidebook .chapter details {
+  padding-left: 12px;
+  margin: 0;
+}
+.guidebook .chapter details:not([open]) summary {
+  color: var(--ink);
+}
+.progress h1 {
+  margin-bottom: 20px;
+}
+.collection .line span[lang],
+.collection .line em {
+  min-width: 0;
+}
+.collection .top .link {
+  font-size: 15px;
+}
+.collection .issue summary b {
+  font-size: 16px;
+}
+.collection .issue summary em {
+  margin-right: 0;
+}
+.collection .issue summary {
+  gap: 15px;
+}
+.demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 5%;
+  font-size: 14px;
+  color: #171712;
+  background: #ffdf72;
+}
+.demo a {
+  text-decoration: underline;
+}
+@media (max-width: 355px) {
+  .demo {
+    font-size: 12px;
+  }
+}
