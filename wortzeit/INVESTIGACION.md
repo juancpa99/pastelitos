@@ -80,3 +80,23 @@ En el capítulo 14 se trabaja la elección del verbo funcional a partir de la co
 ## Mezcla acumulativa en 1.2
 
 El 30 % de refuerzo es una hipótesis de diseño. FSRS determina qué repasos vencen. La mezcla se aplica después a las plazas nuevas, rotando entre las etapas inferiores disponibles. En B1.2, con diez plazas nuevas, se introducen siete tarjetas de B1.2 y una de B1, A2 y A1 respectivamente. La etiqueta corresponde a la entrada o tema. Un verbo básico puede aparecer en una construcción más avanzada. Para evaluar la proporción conviene contrastar la precisión diferida por nivel y tipo de ejercicio con la carga de repasos pendientes.
+
+## Ampliación y evaluación en 1.3
+
+Las ampliaciones conectan lectura, completado y producción. Los ejemplos se han redactado para la app. Se han tomado como referencia los temas del libro y su inventario de formas irregulares. El catálogo también incluye verbos de contraste y otras acepciones para desambiguar. Las referencias de origen quedan fuera de las explicaciones. Se ha cotejado una selección de fenómenos con el Leibniz-Institut für Deutsche Sprache, en particular [infinitivo sustitutivo](https://grammis.ids-mannheim.de/systematische-grammatik/1615), [participio](https://grammis.ids-mannheim.de/kontrastive-grammatik/3823), [imperativo](https://grammis.ids-mannheim.de/terminologie/104), [pasiva](https://grammis.ids-mannheim.de/sgt/2237), [hängen](https://grammis.ids-mannheim.de/verbs/view/400552/) y [bewegen](https://grammis.ids-mannheim.de/verbs/view/400407). No hay revisión externa del banco completo.
+
+| Tramo didáctico | Fichas | Tarjetas generadas |
+|---|---:|---:|
+| A1 | 29 | 1302 |
+| A2 | 23 | 1076 |
+| B1 | 17 | 811 |
+| B1.2 | 34 | 1615 |
+| B2 | 14 | 688 |
+| C1 | 10 | 495 |
+| C2 | 6 | 279 |
+
+### Decisiones que se deben validar
+
+FSRS mantiene la programación individual. La selección de material nuevo se ajusta tras diez respuestas usando hasta las últimas 30 elegibles dentro de las 60 recientes. Los intentos más recientes pesan más. Con al menos cuatro intentos en niveles previos, su tasa ponderada pesa un 65 % y la general un 35 %. Por debajo del 12 % de errores se reservan dos plazas de cada diez para refuerzo. A partir del 12 %, 28 % y 45 % se reservan respectivamente tres, cuatro y cinco. El reparto depende de la disponibilidad. El dictado se puede repasar desde Progreso para evitar que la sesión diaria exija sonido.
+
+El recuerdo diferido conserva el primer intento de la última fecha posterior a la introducción de cada tarjeta. El cambio de día se determina con la fecha local. No implica necesariamente que hayan transcurrido 24 horas. Se excluyen del numerador los aciertos con pista. La recomendación voluntaria usa al menos 30 tarjetas, 85 % de aciertos, tres fechas, cuatro modalidades acertadas y tres frases correctas. Estos umbrales son hipótesis, sin equivalencia certificada con el MCER. Una prueba longitudinal debería controlar demoras, carga de repasos y dificultad de cada ejercicio antes de atribuir efectos a la mezcla.

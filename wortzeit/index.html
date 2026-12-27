@@ -19,11 +19,31 @@
         <a href="#hoy" class="brand"
           ><img src="icon.png" alt="" width="36" height="36" />Wortzeit</a
         >
-        <nav aria-label="Principal"></nav>
+
         <label class="lang"
           >Nivel
           <select aria-label="Nivel de práctica" id="quick"></select
         ></label>
+        <button
+          id="menuToggle"
+          aria-label="Abrir menú"
+          aria-expanded="false"
+          aria-controls="sections"
+        >
+          <svg
+            aria-hidden="true"
+            width="26"
+            height="26"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M3 5h18M3 12h18M3 19h18" />
+          </svg>
+        </button>
+        <nav id="sections" aria-label="Principal" hidden></nav>
       </div>
     </header>
     <main class="wrap" tabindex="-1">Cargando…</main>

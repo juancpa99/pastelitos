@@ -1,3 +1,5 @@
+import { additional, pairs } from "./pairs.js";
+import { learning, sentenceHint, delayed } from "./memory.js";
 import { persons, tenses, conjugate } from "./forms.js";
 function table(v, t) {
   return persons
@@ -21,7 +23,7 @@ function notes(v) {
     );
   if (v.prep)
     lines.push(
-      `<b>${v.de === "bestehen aus" ? "bestehen" : v.de} + ${v.prep} + ${v.cas}</b>. Fíjate en «${v.sentence
+      `<b>${v.de.endsWith(" " + v.prep) ? v.de.slice(0, -v.prep.length - 1) : v.de} + ${v.prep} + ${v.cas}</b>. Fíjate en «${v.sentence
         .split(" " + v.prep + " ")[1]
         .replace(/\.$/, "")
         .replace(
@@ -35,13 +37,13 @@ function notes(v) {
     );
   if (v.type.includes("N"))
     lines.push(
-      "El prefijo permanece unido. El participio se forma sin añadir ge- al inicio.",
+      "El prefijo permanece unido. El participio se forma sin añadir un ge- adicional.",
     );
   if (v.type.includes("F"))
     lines.push(
       "En esta acepción el pronombre cambia con la persona. En tercera persona se usa sich.",
     );
-  if (v.de.endsWith("ieren"))
+  if (["studieren", "sich interessieren", "sich konzentrieren"].includes(v.de))
     lines.push(
       "La terminación -ieren excluye ge- en el participio de este verbo.",
     );
@@ -52,13 +54,13 @@ function notes(v) {
   return `<details><summary>¿Por qué se usa así?</summary>${lines.map((t) => "<p>" + t + "</p>").join("")}<p lang="de">${v.present} → ${v.past} → ${v.perfect}</p>${related(
     v,
   )
-    .map((l) => `<p><b>${l.title} · pp. ${l.pages}</b><br>${l.rule}</p>`)
+    .map((l) => `<p><b>${l.title}</b><br>${l.rule}</p>`)
     .join("")}</details>`;
 }
 function guide() {
   show(
     `<div class="narrow guidebook">${btn("back", "← Biblioteca", "link")}<h1>Gramática</h1>
-<p>23 temas de <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto. Los niveles son orientativos.</p>
+<p>23 temas con ejemplos y excepciones.</p>
 ${btn("grammar", d.level ? "Practicar hasta " + d.level + " " + icon("arrow") : "Practicar todos los niveles", "primary", "all")}
 <input type="search" id="findTopic" aria-label="Buscar tema o ejemplo" placeholder="Buscar por tema, verbo o ejemplo…">
 <p id="topicCount" aria-live="polite"></p>
@@ -67,8 +69,10 @@ ${lessons
     (
       l,
     ) => `<details><summary><span>${String(l.num).padStart(2, "0")}</span>${l.title}</summary>
-<small>${l.level} · Espasa · pp. ${l.pages}</small><p>${l.rule}</p>
+<p>${l.rule}</p>
+<div class="syntax">${l.map.map(([word, label]) => `<div><b lang="de">${word}</b><span>${label}</span></div>`).join("")}</div>
 ${l.tasks.map(([q, h, a]) => `<div class="sample"><span lang="de">${q.includes("___") ? q.replace("___", "<mark>" + a + "</mark>") : q}</span><em>${q.includes("___") ? h : a}</em></div>`).join("")}
+${l.more.map((x) => `<section class="nuance"><h3>${x.title}</h3><p>${x.rule}</p><div class="sample"><span lang="de">${x.q.replace("___", "<mark>" + x.a + "</mark>")}</span><em>${x.es}</em></div>${btn("one", "Practicar esta regla " + icon("arrow"), "link", "rule:" + x.id)}${btn("one", "Escribir la frase", "link", "text:" + x.id)}</section>`).join("")}
 ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</details>`,
   )
   .join("")}</div>`,
@@ -80,10 +84,17 @@ ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</detail
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
-  const nodes = [...main.querySelectorAll("details")];
+  const nodes = [...main.querySelectorAll(".guidebook > details")];
   $("#findTopic").oninput = (e) => {
     const q = clean(e.target.value);
-    nodes.forEach((el) => (el.hidden = !clean(el.textContent).includes(q)));
+    nodes.forEach((el) => {
+      el.hidden = !clean(el.textContent).includes(q);
+      const details = [...el.querySelectorAll(".nuance")];
+      const filtered = details.filter((x) => clean(x.textContent).includes(q));
+      for (const section of details)
+        section.hidden =
+          !!q && filtered.length > 0 && !filtered.includes(section);
+    });
     const count = nodes.filter((el) => !el.hidden).length;
     $("#topicCount").textContent = q
       ? count === 1
@@ -93,16 +104,26 @@ ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</detail
   };
 }
 function practiceQueue(list, level, exact = false) {
+  const ratio = learning(deck, { ...d, level }).slots;
   const random = shuffle(
     list.filter((c) => !level || !exact || c.v.level === level),
   );
-  const unique = [...new Map(random.map((c) => [c.v.id, c])).values()];
+  const unique = [
+    ...new Map(
+      random
+        .filter(
+          (c) => !level || levels.indexOf(c.v.level) <= levels.indexOf(level),
+        )
+        .map((c) => [c.v.id, c]),
+    ).values(),
+  ];
   const first = interleave(
     unique,
     level,
     10,
     0,
     Math.floor(Math.random() * Math.max(1, levels.indexOf(level))),
+    ratio,
   );
   const used = new Set(first.map((c) => c.id));
   return first.concat(
@@ -111,6 +132,8 @@ function practiceQueue(list, level, exact = false) {
       level,
       10 - first.length,
       first.length,
+      0,
+      ratio,
     ),
   );
 }
@@ -173,7 +196,7 @@ let d,
 const levelopts = Object.fromEntries(levels.map((v) => [v, v]));
 const refresh = () => {
   all = [...d.custom, ...verbs];
-  deck = [...cards(all), ...drills];
+  deck = [...cards(all), ...drills, ...additional];
   document.documentElement.dataset.theme = d.theme;
 };
 const day = (x) => new Date(x).toLocaleDateString("sv-SE");
@@ -189,7 +212,28 @@ function notice(msg) {
   $("#notice").textContent = msg;
   timer = setTimeout(() => ($("#notice").textContent = ""), 4500);
 }
+const menu = $("#sections"),
+  toggle = $("#menuToggle");
+function setMenu(open) {
+  menu.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+}
+toggle.onclick = () => setMenu(menu.hidden);
+document.addEventListener("click", (e) => {
+  if (!toggle.contains(e.target)) setMenu(false);
+});
+document.addEventListener("focusin", (e) => {
+  if (!menu.contains(e.target) && e.target !== toggle) setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !menu.hidden) {
+    setMenu(false);
+    toggle.focus();
+  }
+});
 function show(html, tab = "hoy") {
+  setMenu(false);
   $("nav").innerHTML = Object.entries(names)
     .map(
       ([k, v]) =>
@@ -216,6 +260,8 @@ const flyer = `<svg class="fly" viewBox="0 0 310 120" aria-hidden="true">
 <g transform="rotate(16 260 65)" stroke="#191914" stroke-width="2.5" stroke-linejoin="round"><path fill="#ff683b" d="M237 60h56v39h-56z"/><path d="M237 99l27-23 29 23M237 60l28 22 28-22" fill="#ff8052"/></g></g></svg>`;
 function practiceList() {
   return `<aside>${flyer}<h2>Práctica libre</h2>${btn("guide", icon("biblioteca") + "Gramática" + icon("arrow"), "row")}${[
+    ["pen", "Escribir frases", 12],
+    ["cards", "Verbos que se confunden", 13],
     ["cards", "Vocabulario", 1],
     ["pen", "Conjugación", 2],
     ["chat", "En contexto", 3],
@@ -261,16 +307,33 @@ ${queue.length && n < d.goal ? sheet(queue[0]) : `<div class="end">${flyer}${que
 function meter(n, total) {
   return `<div class="meter" role="progressbar" aria-label="Respuestas" aria-valuenow="${Math.min(n, total)}" aria-valuemin="0" aria-valuemax="${total}" style="--units:${Math.min(30, total)}"><div style="width:${Math.min(100, (n * 100) / total)}%"></div></div>`;
 }
+function clue(c) {
+  const words = c.a.replace(/[.,!?]/g, "").split(/\s+/);
+  return `<details id="clue"><summary>Necesito una pista</summary>Empieza por <b lang="de">${esc(words[0])}</b>. El modelo tiene ${words.length} palabras. <p lang="de">${esc(shuffle(words.slice(1)).join(" · "))}</p></details>`;
+}
 function sheet(c) {
   choices = shuffle(c.options || []);
   let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
   return `<section class="study"><div class="ribbon"><small>${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
-<div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
-<div id="response">${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry"><input id="word" enterkeyhint="done" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}"><button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
+<div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11, 13].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
+<div id="response">${c.m === 12 ? clue(c) : ""}${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry">${c.m === 12 ? '<textarea rows="3" required maxlength="300" id="word" lang="de" aria-label="Tu respuesta" placeholder="Escribe en alemán…" autocorrect="off" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' : `<input id="word" enterkeyhint="done" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}">`}<button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
 }
 function bindForm() {
-  if ($("#word")) $("#word").addEventListener("focus", fitInput);
+  if ($("#clue"))
+    $("#clue").ontoggle = (e) => {
+      if (e.target.open) e.target.dataset.used = "1";
+    };
+  if ($("#word")) {
+    $("#word").addEventListener("focus", fitInput);
+    if ($("#word").tagName === "TEXTAREA")
+      $("#word").onkeydown = (e) => {
+        if (e.key === "Enter" && !e.isComposing && !e.shiftKey) {
+          e.preventDefault();
+          $("#write").requestSubmit();
+        }
+      };
+  }
 
   if ($("#write"))
     $("#write").onsubmit = (e) => {
@@ -299,7 +362,7 @@ function question() {
   answer = null;
   if (idx === queue.length)
     return show(
-      `<section class="narrow end">${flyer}<small>Fin de sesión</small><h1>${score} de ${idx} aciertos</h1><p>Tus próximos repasos ya están programados.</p>${btn("home", "Volver al inicio", "primary")}<a href="#progreso">Ver progreso</a></section>`,
+      `<section class="narrow end">${flyer}<small>Fin de sesión</small><h1>${score} de ${idx} aciertos</h1><p>Tus próximos repasos ya están programados.</p>${score < idx ? btn("sessionErrors", "Revisar los " + (idx - score) + " fallos de esta sesión", "soft") : ""}${btn("home", "Volver al inicio", "primary")}<a href="#progreso">Ver progreso</a></section>`,
     );
   show(
     `<div class="narrow focus"><div class="top"><b>${idx + 1} / ${queue.length}</b>${btn("home", "Salir ×", "link")}</div>${meter(idx, queue.length)}${sheet(queue[idx])}</div>`,
@@ -352,6 +415,18 @@ function listing() {
 }
 const info = (v) =>
   `<div class="example"><strong lang="de">${esc(v.sentence)}</strong><p>${esc(v.tr)}</p>${v.prep ? `<b>${v.prep} + ${v.cas}</b>` : ""}</div>`;
+function pairExplanation(c) {
+  return `<div class="example"><p>${c.rule}</p>${c.examples.map((s) => '<p lang="de"><b>' + s + "</b></p>").join("")}</div>`;
+}
+function parallel(v) {
+  return pairs
+    .filter((c) => c.v.id === v.id)
+    .map(
+      (c) =>
+        `<details><summary>Comparar con ${verbs.find((x) => x.id === c.other).de}</summary>${pairExplanation(c)}${btn("one", "Probar el contraste", "soft", c.id)}</details>`,
+    )
+    .join("");
+}
 function detail(v) {
   show(
     `<div class="narrow">${btn("back", "← Biblioteca", "link")}<div class="panel"><small>${v.level ? v.level + " · Práctica estimada" + (v.goetheA1 ? " · Lema en Goethe A1" : "") : "Personal"}</small><h1 lang="de">${esc(v.de)}</h1><p>${esc(v.es)}</p>${audio(v.de)}
@@ -359,8 +434,8 @@ ${
   v.mask
     ? `<p>${[...v.type].map((t) => tags[t]).join(" · ")}</p>${tensePanel(v)}
 ${v.type.includes("M") ? '<p>Sin otro infinitivo. Con otro verbo se usa el doble infinitivo en perfecto, como en <i lang="de">er hat gehen müssen</i>.</p>' : ""}
-${v.de === "fahren" ? "<p>Con desplazamiento se usa sein. Con objeto directo también puede llevar haben.</p>" : ""}
-${info(v)}${audio(v.sentence)}${notes(v)}`
+${["stehen", "liegen", "sitzen"].includes(v.de) ? "<p>Esta ficha usa haben. También se usa sein en el sur de Alemania, Austria y Suiza.</p>" : v.de === "bewegen" && v.prep ? "<p>Para motivar también se documentan bewegte y bewegt. Aquí se practica la variante fuerte.</p>" : v.de === "fahren" ? "<p>Con desplazamiento se usa sein. Con objeto directo también puede llevar haben.</p>" : ""}
+${info(v)}${audio(v.sentence)}${notes(v)}${parallel(v)}${btn("one", "Escribir la frase", "link", v.id + ":12")}`
     : btn("edit", "Editar", "soft", v.id) +
       btn("delete", "Eliminar", "soft", v.id)
 }
@@ -428,6 +503,7 @@ function reveal(input) {
   if (other) error = "Confusión con " + other.de;
   answer = {
     id: c.id,
+    hinted: !!$("#clue")?.dataset.used,
     input,
     error,
     q: c.m === 8 ? "Dictado" : c.m === 2 ? c.q + " · " + c.h : c.q,
@@ -435,8 +511,8 @@ function reveal(input) {
   };
   $(".study").classList.add(error ? "again" : "right");
   $("#response").innerHTML =
-    `<div role="status"><b>${error ? "Para repasar" : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${v.mask ? info(v) : ""}${c.lesson ? `<div class="example"><strong>${c.lesson.title}</strong><p>${c.lesson.rule}</p><small>Espasa · pp. ${c.lesson.pages}</small></div>${audio(c.q.includes("___") ? c.q.replace("___", c.a) : c.q)}` : audio(v.sentence || v.de) + notes(v)}</div>
-${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8].includes(c.m) ? btn("grade", "Aceptar mi variante", "link", 3) : "") : `<p>¿Cuánto te ha costado?</p><div class="grades">${["Mucho", "Normal", "Poco"].map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
+    `<div role="status"><b>${error ? (c.m === 12 ? "Una posible respuesta" : "Para repasar") : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${c.m === 12 && error ? "<p>" + sentenceHint(input, c) + "</p>" : ""}${c.m === 13 ? pairExplanation(c) : v.mask && c.m !== 12 ? info(v) : ""}${c.m === 13 ? audio(c.examples[c.options.indexOf(c.a)]) : c.lesson ? `<div class="example"><strong>${c.lesson.title}</strong><p>${c.lesson.rule}</p>${c.lesson.es && c.m !== 12 ? "<p>" + c.lesson.es + "</p>" : ""}</div>${audio(c.m === 12 ? c.a : c.q.includes("___") ? c.q.replace("___", c.a) : c.q)}` : audio(v.sentence || v.de) + notes(v)}</div>
+${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8, 12, 10].includes(c.m) ? btn("grade", "Aceptar mi variante", "link", 3) : "") : `<p>${answer.hinted ? "Con pista · se guardará como difícil" : "¿Cuánto te ha costado?"}</p><div class="grades">${(answer.hinted ? ["Continuar"] : ["Mucho", "Normal", "Poco"]).map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
   $("#response button[data-a=grade]").focus({ preventScroll: true });
   const section = $(".study");
   if (section.getBoundingClientRect().height > innerHeight - 100)
@@ -444,6 +520,33 @@ ${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && 
   else section.scrollIntoView({ block: "nearest" });
 }
 
+function consolidation() {
+  const r = delayed(deck, d),
+    next = d.level && levels[levels.indexOf(d.level) + 1];
+  return `<section class="panel"><h2>Recuerdo en otro día</h2>
+ ${r.total ? `<p><b>${r.correct} de ${r.total}</b> en ${d.level || "todos los niveles"} sin pista</p><div class="retention"><span style="width:${(100 * r.correct) / r.total}%"></span></div><p>${r.days} días de repaso · ${r.skills} tipos de ejercicio · ${r.writing} frases</p>` : "<p>Vuelve a practicar una tarjeta otro día para medir lo que recuerdas.</p>"}
+ ${r.ready && next ? `<p>Ya puedes probar ${next}. Los repasos anteriores se conservan.</p>${btn("advance", "Probar " + next, "primary", next)}` : ""}
+ <details><summary>Cómo se mide</summary><p>De cada tarjeta se cuenta el primer intento del último día de repaso posterior al día en que la aprendiste. Repetirla de inmediato no sube este resultado.</p><p>Para sugerirte otro nivel buscamos al menos 30 tarjetas, 85 % de aciertos sin pista, 3 días de repaso, 4 tipos de ejercicio acertados y 3 frases completas. Es una orientación de estudio. Puedes cambiar de nivel cuando quieras.</p></details></section>`;
+}
+function coaching() {
+  const stats = learning(deck, d);
+  const hard = stats.focus,
+    reviewable = stats.due;
+  const common = hard
+    ? deck.filter(
+        (c) =>
+          c.m === hard[0] &&
+          stats.weak.get(c.v.id) &&
+          (!d.level || levels.indexOf(c.v.level) <= levels.indexOf(d.level)),
+      )
+    : [];
+  return `<section class="coach"><h2>Tu siguiente paso</h2>
+ <p>${stats.slots ? "De cada 10 tarjetas nuevas, unas <b>" + stats.slots + "</b> recuperan niveles anteriores. " + (stats.n < 10 ? "La mezcla se ajustará tras 10 respuestas." : "Se ha ajustado según tus últimas " + stats.n + " respuestas.") : "Estás practicando " + (d.level || "todos los niveles") + "."}</p>
+ <p><b>${stats.consolidated}</b> tarjetas en repaso con un intervalo de al menos una semana.</p>
+ ${reviewable.length ? btn("due", "Repasar ahora · " + reviewable.length, "primary") : ""}
+ ${common.length ? `<p>El ejercicio con más fallos recientes es <b>${modes[hard[0]]}</b> (${hard[1]}).</p>${btn("weak", "Reforzar este ejercicio " + icon("arrow"), "link", hard[0])}` : ""}
+ </section>`;
+}
 function progress() {
   let l = d.log,
     fail = l.filter((e) => e.error),
@@ -479,7 +582,7 @@ function progress() {
       .join("")}</div>
 <p class="muted">FSRS estima el recuerdo de las tarjetas en fase de repaso. No incluye las que aún estás aprendiendo.</p>
 <p>${next ? "Próximo repaso · " + (next <= Date.now() ? "Disponible ahora" : new Date(next).toLocaleString("es-ES")) : "Empieza una sesión para programar tus repasos."}</p>
-<h2>Historial de errores (${fail.length})</h2>${fail.length ? btn("retry", "Practicar fallos pendientes", "soft") : ""}
+${coaching()}${consolidation()}<h2>Historial de errores (${fail.length})</h2>${fail.length ? btn("retry", "Practicar fallos pendientes", "soft") : ""}
 ${
   fail
     .slice()
@@ -496,11 +599,11 @@ ${
 function settings() {
   show(
     `<div class="narrow"><h1>Ajustes</h1><form id="prefs" class="panel"><label>Respuestas al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
-<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. De cada 10 tarjetas nuevas, unas 3 refuerzan niveles anteriores si hay suficientes disponibles. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
+<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. El refuerzo empieza con 3 de cada 10 tarjetas nuevas y se ajusta entre 2 y 5 según tus errores si hay niveles inferiores disponibles. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
 <label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary">Guardar ajustes</button></form>
 <section class="panel"><h2>Copia de seguridad</h2><p>Tu progreso se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo, instalar la app o borrar datos.</p>
 ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<section class="panel"><h2>Wortzeit 1.2</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
+<section class="panel"><h2>Wortzeit 1.3</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
     "ajustes",
   );
   $("#prefs").onsubmit = async (e) => {
@@ -521,7 +624,9 @@ ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft
         JSON.parse(await file.text()),
         (custom) =>
           new Set(
-            [...cards([...custom, ...verbs]), ...drills].map((c) => c.id),
+            [...cards([...custom, ...verbs]), ...drills, ...additional].map(
+              (c) => c.id,
+            ),
           ),
       );
     } catch {
@@ -577,6 +682,13 @@ async function action(a, k) {
       if (location.hash === "#hoy") home();
       else location.hash = "hoy";
       break;
+    case "advance":
+      if (levels.includes(k)) {
+        d.level = k;
+        await persist();
+        location.hash = "hoy";
+      }
+      break;
     case "start":
       begin(
         today().length >= d.goal
@@ -595,6 +707,9 @@ async function action(a, k) {
       break;
     case "guide":
       guide();
+      break;
+    case "one":
+      begin(deck.filter((c) => c.id === k));
       break;
     case "grammar":
       begin(
@@ -628,6 +743,34 @@ async function action(a, k) {
           (mode === "" ? c.m !== 8 : c.m === +mode) && c.v.type.includes(ct),
       );
       begin(practiceQueue(matches, lv, $("#exact").checked));
+      break;
+    }
+    case "sessionErrors": {
+      const failed = new Set(
+        d.log
+          .slice(-idx)
+          .filter((e) => e.error)
+          .map((e) => e.id),
+      );
+      begin(queue.filter((c) => failed.has(c.id)));
+      break;
+    }
+    case "due":
+      begin(learning(deck, d).due.slice(0, 10));
+      break;
+    case "weak": {
+      const stats = learning(deck, d);
+      const pool = deck.filter(
+        (c) =>
+          c.m === +k &&
+          stats.weak.get(c.v.id) &&
+          (!d.level || levels.indexOf(c.v.level) <= levels.indexOf(d.level)),
+      );
+      begin(
+        shuffle(pool)
+          .sort((a, b) => stats.weak.get(b.v.id) - stats.weak.get(a.v.id))
+          .slice(0, 5),
+      );
       break;
     }
     case "retry": {
@@ -679,7 +822,7 @@ async function action(a, k) {
     }
     case "grade": {
       if (!answer) return;
-      let grade = +k,
+      let grade = answer.hinted && +k > 1 ? 2 : +k,
         time = new Date(),
         id = answer.id;
       if (grade > 1) {
@@ -711,7 +854,13 @@ async function action(a, k) {
   }
 }
 document.addEventListener("visibilitychange", async () => {
-  if (!document.hidden && $(".hero") && !answer && !$("#word")?.value) {
+  if (
+    !document.hidden &&
+    menu.hidden &&
+    $(".hero") &&
+    !answer &&
+    !$("#word")?.value
+  ) {
     d = await read();
     refresh();
     home();
@@ -723,7 +872,10 @@ setInterval(() => {
     !document.hidden &&
     !answer &&
     !$("#word")?.value &&
-    !document.querySelector("button:focus,a:focus,input:focus,select:focus")
+    menu.hidden &&
+    !document.querySelector(
+      "button:focus,a:focus,input:focus,textarea:focus,select:focus",
+    )
   ) {
     let scroll = window.scrollY;
     home();

@@ -90,7 +90,7 @@ test("Gramática, niveles y mezcla B1.2", () => {
   const full = [...deck, ...drills];
   assert.equal(lessons.length, 23);
   assert.equal(new Set(full.map((c) => c.id)).size, full.length);
-  assert.equal(full.length, 3556);
+  assert.equal(full.length, 6141);
   for (let c of drills) assert.equal(check(c.a, c), "");
   let start = plan(
     full.filter((c) => c.v.level === "B1.2" && c.m !== 8),
@@ -141,4 +141,92 @@ test("Práctica a medida respeta el máximo y admite un único nivel", () => {
     ),
     [],
   );
+});
+import { additional, pairs, sentences } from "./pairs.js";
+import { learning, delayed, sentenceHint } from "./memory.js";
+const full = [...bank, ...additional];
+test("Nuevas acepciones, retos y reglas con claves estables", () => {
+  assert.equal(verbs.length, 133);
+  assert.equal(full.length, 6266);
+  assert.equal(new Set(full.map((c) => c.id)).size, full.length);
+  assert.equal(full.filter((c) => c.m === 12).length, 202);
+  for (const l of lessons) {
+    assert.equal(l.more.length, 3);
+    assert(l.map.every(([w, h]) => w && h));
+  }
+  for (const c of additional) {
+    assert.equal(check(c.a, c), "");
+    if (c.options) {
+      assert.equal(new Set(c.options).size, 2);
+      assert.equal(c.q.replace("___", c.a), c.examples[c.options.indexOf(c.a)]);
+    }
+  }
+  assert.equal(pairs.length, 56);
+  assert.equal(
+    check(
+      "lernen",
+      drills.find((c) => c.id === "rule:18a"),
+    ),
+    "Mayúscula del sustantivo",
+  );
+  assert.equal(
+    check("am Ende der Woche kommt meine Schwester!", sentences[0]),
+    "",
+  );
+  assert.match(
+    sentenceHint("Meine Schwester kommt am Ende der Woche", sentences[0]),
+    /orden/,
+  );
+});
+test("Refuerzo con evidencia suficiente, rotación y prioridad de los repasos", () => {
+  for (const [n, error, slots] of [
+    [9, "fallo", 3],
+    [10, "fallo", 5],
+    [30, "", 2],
+  ]) {
+    const d = {
+      level: "B1.2",
+      states: {},
+      log: Array.from({ length: n }, () => ({ id: "wissen:0", error })),
+    };
+    assert.equal(learning(full, d).slots, slots);
+    const q = dailyPlan(full, d, 10, t);
+    assert.equal(q.filter((c) => c.v.level !== "B1.2").length, slots);
+    assert(q.every((c) => levels.indexOf(c.v.level) <= 3));
+  }
+  const first = dailyPlan(full, { level: "B1.2", log: [], states: {} }, 10, t);
+  assert(first.some((c) => c.m === 12));
+  assert(first.some((c) => c.m === 13));
+  assert.equal(first[0].q, "abhängen");
+});
+test("Los reintentos inmediatos y las pistas no inflan el recuerdo diferido", () => {
+  const d = { level: "B1.2", log: [] },
+    id = "abhängen:12";
+  const add = (day, error = "", hinted = false) =>
+    d.log.push({ id, error, hinted, time: new Date(2026, 0, day) });
+  add(1);
+  add(1);
+  assert.equal(delayed(full, d).total, 0);
+  add(2, "fallo");
+  add(2);
+  assert.equal(delayed(full, d).correct, 0);
+  add(3, "", true);
+  assert.equal(delayed(full, d).correct, 0);
+  add(4);
+  assert.equal(delayed(full, d).correct, 1);
+  assert(!delayed(full, d).ready);
+});
+test("El avance se propone solo con variedad y recuerdo en distintas fechas", () => {
+  const log = [];
+  for (let m of [0, 1, 3, 12]) {
+    full
+      .filter((c) => c.m === m && c.v.level === "B1.2")
+      .slice(0, 8)
+      .forEach(({ id }, i) => {
+        for (const day of [1, 2 + (i % 3)])
+          log.push({ id, time: new Date(2026, 0, day), error: "" });
+      });
+  }
+  assert(delayed(full, { log, level: "B1.2" }).ready);
+  assert(!delayed(full, { log, level: "B2" }).ready);
 });

@@ -1,4 +1,4 @@
-# Wortzeit · 1.2.0
+# Wortzeit · 1.3.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -49,3 +49,14 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - Hoy prioriza repasos y reserva aproximadamente tres de cada diez tarjetas nuevas para niveles previos. Cada tarjeta indica su nivel. En Todos los ejercicios puedes limitar la práctica al nivel elegido.
 - Buscador de gramática por tema o ejemplo y soluciones en la guía.
 - Ajustes para pantallas pequeñas, teclado y controles táctiles. Nueve pruebas Node y recorrido actualizado en Chromium. Pendiente comprobar el teclado nativo de iOS.
+
+## 1.3.0 · 27/12/2026
+
+- El menú de la esquina superior derecha sustituye la barra inferior. Permite cerrar con Escape, tocando fuera o al seleccionar un destino. Se conserva el selector B1.2.
+- Gramática presenta 23 esquemas y 69 ampliaciones con ejemplos traducidos. El buscador incluye las excepciones. Las páginas se conservan solo como metadatos de procedencia.
+- lexicon.js añade 54 entradas. Se identifica cada acepción por separado y se conserva la clave anterior cuando ya existía. No cambiar estos identificadores al editar el texto.
+- contrasts.js incorpora una regla por ejercicio. pairs.js reúne 28 contrastes en ambas direcciones y genera tareas de escritura a partir de las ampliaciones. El total de 6266 tarjetas incluye 4764 formas de indicativo, 119 tareas de gramática, 202 frases completas y 56 contrastes. Hay 133 fichas y 14 modalidades.
+- En la escritura se compara con una frase modelo. Se permite confirmar una variante adecuada y pedir una pista. Aceptar una variante entra como autoevaluación. Una respuesta correcta asistida puntúa como difícil y queda fuera de los aciertos independientes. No hay un modelo de traducción libre ni corrección sintáctica exhaustiva.
+- Progreso muestra refuerzo, práctica de puntos débiles y recuerdo en otra fecha. La sesión terminada permite volver a intentar sus fallos. El paso de nivel siempre es voluntario.
+- Pruebas con Node y Chromium según las instrucciones anteriores. Ejecutar también python3 mobile_test.py para verificar el menú, esquemas, frases, pistas, acepciones y caché sin red. Servir únicamente el directorio de la aplicación. La estructura de datos v1 admite el campo opcional hinted en cada respuesta.
+- Pendiente de seguimiento con estudiantes, revisión lingüística independiente, Safari y VoiceOver en dispositivo físico. En verbos polisémicos se practica un paradigma de referencia por acepción. Los usos regionales y algunas alternativas admitidas requieren ampliar la corrección.

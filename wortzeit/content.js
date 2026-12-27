@@ -115,6 +115,9 @@ export const verbs = source.split("\n").map((line) => {
     sentence: mask.replace(/[\[\]]/g, ""),
   };
 });
+import { expansion } from "./lexicon.js";
+verbs.push(...expansion);
+for (const v of verbs) v.multiple = verbs.some((x) => x !== v && x.de === v.de);
 export const modes = [
   "Alemán → español",
   "Español → alemán",
@@ -128,6 +131,8 @@ export const modes = [
   "Asociación",
   "Gramática",
   "Régimen y caso",
+  "Escribir frases",
+  "Verbos que se confunden",
 ];
 export const times = ["Präsens", "Präteritum", "Perfekt"];
 const direct = {
@@ -158,14 +163,23 @@ export function cards(list) {
     function add(m, q, a, h = "", options = null, key = m) {
       out.push({ id: v.id + ":" + key, v, m, q, a, h, options });
     }
-    add(0, de, es, "Traduce al español");
+    add(
+      0,
+      de,
+      es,
+      v.multiple
+        ? sentence + " · Traduce el verbo en este contexto"
+        : "Traduce al español",
+    );
     add(
       1,
       es.split(" / ")[0],
       de,
-      de === "bestehen aus"
+      de.endsWith(" " + prep)
         ? "Escribe el infinitivo con su preposición"
-        : "Escribe el infinitivo alemán",
+        : v.multiple
+          ? "Infinitivo · " + mask.replace(/\[.*?\]/g, "___")
+          : "Escribe el infinitivo alemán",
     );
     if (!mask) return out;
     let forms = [present, past, perfect];
@@ -178,8 +192,15 @@ export function cards(list) {
           " · " +
           tenses[t] +
           (type.includes("M") ? " · uso sin otro verbo" : "") +
-          (de === "bestehen aus" ? " · solo el verbo" : "");
-        add(2, de, conjugate(v, t, p), h, null, key);
+          (de.endsWith(" " + prep) ? " · solo el verbo" : "");
+        add(
+          2,
+          de,
+          conjugate(v, t, p),
+          h + (v.multiple ? " · " + es.split(" / ")[0] : ""),
+          null,
+          key,
+        );
         Object.assign(out.at(-1), { tense: t, person: p });
       }
     add(
@@ -189,7 +210,13 @@ export function cards(list) {
       tr + " · Präsens · Escribe solo lo que falta, en orden.",
     );
     let j = verbs.indexOf(v) % 3;
-    add(4, "er " + forms[j], times[j], "Identifica el tiempo", times);
+    add(
+      4,
+      (de === "stattfinden" ? "es " : "er ") + forms[j],
+      times[j],
+      "Identifica el tiempo",
+      times,
+    );
     if (/[SN]/.test(type))
       add(
         5,
@@ -220,7 +247,7 @@ export function cards(list) {
         opts = [
           v[key],
           ...verbs
-            .filter((x) => x.id !== v.id)
+            .filter((x) => x.id !== v.id && x.de !== v.de && !x.multiple)
             .slice((i * 5) % 43, ((i * 5) % 43) + 2)
             .map((x) => x[key]),
         ];
@@ -233,6 +260,7 @@ export function cards(list) {
       );
     }
     add(8, "Escucha y escribe", sentence, "Transcribe la frase en alemán");
+    add(12, tr, sentence, "Escribe la frase completa · " + de + " · Präsens");
     return out;
   });
 }
