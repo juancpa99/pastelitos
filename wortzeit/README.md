@@ -1,4 +1,4 @@
-# Wortzeit · 1.7.2
+# Wortzeit · 1.7.3
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -109,3 +109,8 @@ Pruebas con python3 speech_test.py y el servidor local del puerto 8111. La sínt
 - Un saludo automático por instalación al activar los avisos o al abrir la app actualizada con avisos activos. La prueba manual sigue disponible. El aviso diario mantiene la comprobación de actividad y rota diez mensajes por fecha.
 - Margen adicional en iOS instalado e instrucciones de instalación desde Chrome.
 - welcome_test.py simula una instalación con avisos activos, el envío y la presentación. La entrega y el desenfoque de la barra del sistema requieren comprobación en iPhone.
+
+## 1.7.3 · Icono y título de los avisos
+
+- El pájaro conserva su disco amarillo dentro de un cuadrado oscuro opaco. Icono de Apple de 180 px y del manifiesto y avisos de 512 px. Ambos se guardan para uso sin conexión. El diseño interior no cambia.
+- El título contiene el saludo. iOS añade el nombre de la app como remitente. El sistema decide cómo representa el icono instalado y puede conservar el anterior.

@@ -30,7 +30,7 @@ with sync_playwright() as w:
  p.get_by_text('Prueba enviada.').wait_for()
  assert [x['op'] for x in ops]==['enable','test','test']
  sw=ctx.service_workers[0]
- sw.evaluate("""async()=>{let job;self.registration.showNotification=async(title,x)=>{if(title!=="Wortzeit"||x.tag!=="wortzeit-test")throw Error("notification");self.called=true};const ev=new PushEvent("push",{data:"test"});ev.waitUntil=x=>job=x;self.dispatchEvent(ev);await job;if(!self.called)throw Error("no push")}""")
+ sw.evaluate("""async()=>{let job;self.registration.showNotification=async(title,x)=>{if(title!=="holaaa todo bien??"||x.tag!=="wortzeit-test")throw Error("notification");self.called=true};const ev=new PushEvent("push",{data:"test"});ev.waitUntil=x=>job=x;self.dispatchEvent(ev);await job;if(!self.called)throw Error("no push")}""")
  print("SW payload OK (simulated display)")
  p.click('#menuToggle');p.click('[href="#hoy"]')
  p.fill('#word','depender');p.click('#write button.primary')

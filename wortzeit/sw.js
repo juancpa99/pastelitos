@@ -1,4 +1,4 @@
-const version = "wortzeit-1.7.2";
+const version = "wortzeit-1.7.3";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -28,6 +28,8 @@ self.oninstall = (e) =>
             "data.js",
             "fsrs.js",
             "icon.png",
+            "apple-touch-icon.png",
+            "wortzeit-512.png",
             "app.webmanifest",
             "sans.woff2",
             "display.woff2",
@@ -97,15 +99,20 @@ async function notify(test) {
       await cache.match(new URL("name.local", self.registration.scope).href)
     )?.text();
   } catch {}
+  // iOS adds its own “from Wortzeit” attribution.
+  const title = test ? "holaaa todo bien??" : "Hallo!";
+  const messages = jokes(name);
   const body = test
-    ? "holaaa todo bien?? Bienvenido a Wortzeit"
+    ? name
+      ? `¡Bienvenido, ${name}!`
+      : "¡Bienvenido!"
     : name
-      ? jokes(name)[Math.floor(Date.now() / 86400000) % jokes(name).length]
+      ? messages[Math.floor(Date.now() / 86400000) % messages.length]
       : "¿Una frase en alemán para mantener tu racha?";
-  await self.registration.showNotification("Wortzeit", {
+  await self.registration.showNotification(title, {
     body,
     tag: test ? "wortzeit-test" : "wortzeit-daily",
-    icon: new URL("icon.png", self.registration.scope).href,
+    icon: new URL("wortzeit-512.png", self.registration.scope).href,
   });
 }
 self.addEventListener("push", (e) =>
