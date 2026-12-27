@@ -119,20 +119,20 @@ import { expansion } from "./lexicon.js";
 verbs.push(...expansion);
 for (const v of verbs) v.multiple = verbs.some((x) => x !== v && x.de === v.de);
 export const modes = [
-  "Alemán → español",
-  "Español → alemán",
-  "Conjugación",
+  "Traducir al español",
+  "Traducir al alemán",
+  "Conjugar un verbo",
   "Completar frases",
-  "Tiempo verbal",
-  "Prefijos",
-  "Preposiciones",
-  "Comprensión",
-  "Dictado",
-  "Asociación",
-  "Gramática",
-  "Régimen y caso",
-  "Escribir frases",
-  "Verbos que se confunden",
+  "Identificar el tiempo verbal",
+  "Reconocer prefijos separables",
+  "Escribir la preposición",
+  "Elegir la traducción",
+  "Escuchar y escribir",
+  "Elegir el infinitivo",
+  "Aplicar una regla gramatical",
+  "Identificar el caso",
+  "Escribir frases completas",
+  "Elegir entre dos",
 ];
 export const times = ["Präsens", "Präteritum", "Perfekt"];
 const direct = {
