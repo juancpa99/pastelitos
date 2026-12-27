@@ -26,7 +26,7 @@ with sync_playwright() as w:
  p.screenshot(path='/tmp/stand.png')
  sw=ctx.service_workers[0]
  def payload(kind):
-  return sw.evaluate("""async kind=>{let job,body;self.registration.showNotification=async(t,x)=>{if(!x.icon.endsWith("/wortzeit-512.png"))throw Error("icon");body=t+" "+x.body};
+  return sw.evaluate("""async kind=>{let job,body;self.registration.showNotification=async(t,x)=>{if(!x.icon.endsWith("/gold-512.png"))throw Error("icon");body=t+" "+x.body};
   const e=new PushEvent('push',{data:kind});e.waitUntil=x=>job=x;self.dispatchEvent(e);await job;return body}""",kind)
  assert payload('test')=='holaaa todo bien?? ¡Bienvenido, Pablo!'
  assert 'Pablo' in payload('daily') and payload('daily').startswith('Hallo! ')
