@@ -101,3 +101,44 @@ test("Gramática, niveles y mezcla B1.2", () => {
   assert(start.some((c) => c.m === 10) && start.some((c) => c.m === 6));
   assert.equal(start[0].q, "abhängen");
 });
+import { dailyPlan, interleave } from "./memory.js";
+import { levels } from "./content.js";
+const bank = [...deck, ...drills];
+test("Mezcla acumulativa en cada tramo y arranque en B1.2", () => {
+  for (const [i, level] of levels.entries()) {
+    const q = dailyPlan(bank, { level, states: {}, log: [] }, 10, t);
+    assert.equal(q.length, 10);
+    assert.equal(q[0].v.level, level);
+    assert(q.every((c) => levels.indexOf(c.v.level) <= i));
+    assert.equal(q.filter((c) => c.v.level === level).length, i ? 7 : 10);
+    if (level === "B1.2")
+      assert.deepEqual(
+        q.filter((c) => c.v.level !== level).map((c) => c.v.level),
+        ["B1", "A2", "A1"],
+      );
+  }
+});
+test("Los vencimientos tienen prioridad y se conserva la fecha de las no vencidas", () => {
+  let states = { "sehen:0": review(null, 1, t), "sein:0": review(null, 4, t) };
+  const q = dailyPlan(
+    bank,
+    { level: "B1.2", states, log: [] },
+    11,
+    states["sehen:0"].due,
+  );
+  assert.equal(q[0].id, "sehen:0");
+  assert(!q.some((c) => c.id === "sein:0"));
+  assert.equal(q.filter((c) => c.v.level === "B1.2").length, 7);
+});
+test("Práctica a medida respeta el máximo y admite un único nivel", () => {
+  const q = interleave(deck, "B1.2", 10);
+  assert.equal(q.filter((c) => c.v.level === "B1.2").length, 7);
+  assert.deepEqual(
+    interleave(
+      deck.filter((c) => c.v.level === "C2"),
+      "B1.2",
+      10,
+    ),
+    [],
+  );
+});

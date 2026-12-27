@@ -99,3 +99,94 @@ export function plan(pool, { states, log }, limit, now = new Date()) {
   }
   return out.slice(0, limit);
 }
+
+// Split only new material. Review dates and FSRS grades are independent of this ratio.
+import { levels } from "./content.js";
+export function interleave(list, level, limit, offset = 0, rotation = 0) {
+  const previous = levels.slice(0, levels.indexOf(level)).reverse();
+  if (!level || !previous.length) return list.slice(0, limit);
+  let current = list.filter((c) => !c.v.level || c.v.level === level);
+  const lower = previous
+    .map((l) => list.filter((c) => c.v.level === l))
+    .filter((group) => group.length);
+  const result = [];
+  function foundation() {
+    for (let tries = 0; tries < lower.length; tries++) {
+      const c = lower[rotation++ % lower.length].shift();
+      if (c) return c;
+    }
+  }
+  for (let i = 0; i < limit; i++) {
+    const reinforce = [2, 5, 8].includes((i + offset) % 10);
+    const card = reinforce
+      ? foundation() || current.shift()
+      : current.shift() || foundation();
+    if (!card) break;
+    result.push(card);
+  }
+  return result;
+}
+export function dailyPlan(bank, d, limit, now = new Date()) {
+  const { states, level } = d;
+  const eligible = bank.filter((c) => c.m !== 8);
+  const due = plan(
+    eligible.filter((c) => states[c.id]),
+    d,
+    limit,
+    now,
+  );
+  if (due.length >= limit) return due;
+  const ceiling = levels.indexOf(level);
+  const fresh = eligible.filter(
+    (c) =>
+      !states[c.id] &&
+      (!level || !c.v.level || levels.indexOf(c.v.level) <= ceiling) &&
+      (c.m !== 2 ||
+        c.tense <= ({ A1: 0, A2: 2, B1: 2, "B1.2": 4 }[level] ?? 5)),
+  );
+  const prior = eligible.filter(
+    (c) => states[c.id] && c.v.level && levels.indexOf(c.v.level) < ceiling,
+  ).length;
+  const seen = new Set(due.map((c) => c.v.id));
+  const ordered = level
+    ? [level, ...levels.slice(0, ceiling)].flatMap((l) =>
+        plan(
+          fresh.filter((c) => (c.v.level || level) === l),
+          d,
+          fresh.length,
+          now,
+        ),
+      )
+    : plan(fresh, d, fresh.length, now);
+  // Prefer contextual tasks to isolated translations for foundational material.
+  const formats = [3, 6, 2, 11, 10];
+  const score = (c) => {
+    const lower = level && c.v.level && c.v.level !== level;
+    const target =
+      formats[
+        (levels.indexOf(c.v.level) + Math.floor(prior / Math.max(1, ceiling))) %
+          formats.length
+      ];
+    return (
+      (seen.has(c.v.id) ? 100 : 0) +
+      (lower ? (c.m === target ? 0 : [0, 1, 9].includes(c.m) ? 2 : 1) : 0)
+    );
+  };
+  const first = [],
+    more = [];
+  for (const c of ordered.sort((a, b) => score(a) - score(b))) {
+    if (seen.has(c.v.id)) more.push(c);
+    else {
+      seen.add(c.v.id);
+      first.push(c);
+    }
+  }
+  const next = interleave(
+    [...first, ...more],
+    level,
+    limit - due.length,
+    Object.keys(states).length,
+    prior,
+  );
+  return [...due, ...next];
+}

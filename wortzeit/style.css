@@ -793,3 +793,205 @@ summary {
     transition: none !important;
   }
 }
+.source {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.ribbon {
+  gap: 9px;
+}
+.guidebook input {
+  margin-top: 20px;
+}
+.guidebook summary span {
+  color: var(--blue);
+  font-size: 14px;
+  display: inline-block;
+  width: 29px;
+  font-variant-numeric: tabular-nums;
+}
+.guidebook details[open] summary {
+  color: var(--blue);
+}
+.sample {
+  border-left: 3px solid var(--blue);
+  padding: 3px 0 3px 14px;
+  margin: 12px 0;
+}
+.sample span {
+  font:
+    italic 520 21px/1.35 Fraunces,
+    serif;
+}
+mark {
+  background: #ffdf72;
+  color: #171712;
+}
+.sample em {
+  display: block;
+  margin-top: 3px;
+}
+.exact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.exact input:not([hidden]) {
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  min-height: 22px;
+  accent-color: var(--blue);
+}
+@media (max-width: 760px) {
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
+      env(safe-area-inset-left);
+  }
+  header .wrap {
+    height: 58px;
+  }
+  .lang {
+    gap: 2px;
+  }
+  .lang select {
+    margin: 0;
+    font-size: 16px;
+  }
+  main.wrap {
+    padding-top: 14px;
+  }
+  .hero .top {
+    margin: 1px 0 9px;
+  }
+  .sub {
+    margin: 7px 0;
+  }
+  .study {
+    margin-top: 12px;
+    padding: 12px 15px 6px;
+  }
+  .prompt {
+    min-height: clamp(115px, 18svh, 175px);
+    padding: 16px 0;
+  }
+  .prompt .long {
+    font-size: clamp(22px, 6.6cqw, 30px);
+  }
+  .prompt p {
+    line-height: 1.35;
+  }
+  .focus .top {
+    margin-top: -6px;
+  }
+  .focus .study {
+    margin-top: 16px;
+  }
+  .keys button {
+    width: 44px;
+    min-height: 46px;
+  }
+  .study .entry .primary {
+    width: 55px;
+    min-height: 48px;
+  }
+  .tools .link {
+    min-width: 68px;
+  }
+  .grades button {
+    min-height: 52px;
+  }
+  .study .option {
+    min-height: 54px;
+  }
+  body:has(#word:focus) nav {
+    display: none;
+  }
+  body:has(#word:focus) .study {
+    scroll-margin-bottom: 0;
+  }
+  #response {
+    scroll-margin-top: 10px;
+  }
+  .line span[lang] {
+    font-size: clamp(19px, 5.5vw, 24px);
+  }
+  .pair {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    gap: 10px;
+  }
+  .pair strong {
+    text-align: right;
+  }
+  .guidebook summary {
+    font-size: 17px;
+  }
+  .guidebook details {
+    margin: 0;
+    padding: 6px 0;
+  }
+  .guidebook .primary,
+  .guidebook .soft {
+    width: 100%;
+    margin-right: 0;
+  }
+  aside .fly {
+    pointer-events: none;
+  }
+  aside {
+    margin-top: 39px;
+  }
+  aside .row {
+    min-height: 54px;
+  }
+  select,
+  input:not([hidden]) {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .keys {
+    gap: 0;
+  }
+  .keys button {
+    width: 40px;
+  }
+  .study {
+    padding-inline: 11px;
+  }
+  .tools {
+    gap: 3px;
+  }
+  .ribbon small {
+    font-size: 10px;
+    letter-spacing: 0.045em;
+  }
+  .lang {
+    font-size: 12px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+}
+@media (max-height: 700px) and (max-width: 760px) {
+  .date {
+    display: none;
+  }
+  .prompt {
+    min-height: 110px;
+  }
+  .ribbon {
+    min-height: 40px;
+  }
+  .prompt .short {
+    font-size: clamp(33px, 14cqw, 50px);
+  }
+  main.wrap {
+    padding-top: 9px;
+  }
+}
