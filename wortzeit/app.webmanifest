@@ -1,0 +1,18 @@
+{
+  "name": "Wortzeit · Alemán",
+  "short_name": "Wortzeit",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#15483e",
+  "background_color": "#f8f7f1",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
