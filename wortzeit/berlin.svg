@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+<defs>
+<pattern id="win" width="17" height="22" patternUnits="userSpaceOnUse"><path fill="#9eb99f" d="M4 6h6v11H4z"/></pattern>
+<g id="tree"><path d="M0 0v-70" stroke="#092e2c" stroke-width="4"/><path fill="#608b70" d="M-2-14Q-31-16-16-49Q-3-99 11-68Q38-8-2-14"/></g>
+<g id="car"><rect width="99" height="29" rx="5" fill="#fdba61"/><path fill="#153f38" d="M4 5h13v11H4zM23 5h13v22H23zM42 5h15v11H42zM63 5h13v22H63zM82 5h13v11H82z"/><path stroke="#b65c38" stroke-width="3" d="M0 21H99"/></g>
+</defs>
+<circle cx="293" cy="145" r="115" fill="#f3bb72"/>
+<path d="M130 68h82m-66-7h38m158 43h80m-24-8h57" stroke="#ffedbe" stroke-width="3" stroke-linecap="round"/>
+<path d="M158 99q8-2 14 5q3-9 12-10m-48-9q6 0 10 5q4-8 9-8m201-20q7-2 14 5q3-9 12-10" fill="none" stroke="#092e2c" stroke-width="2.5"/>
+<path fill="#80a48a" d="M65 241v-33h35v-34h23v18h39v-25h20v-24h32v45h32v-14h48v-52h34v42h37v-19h23v-30h25v55h67v95z"/>
+<g fill="#123d36"><path d="M302 229l7-136h6l6 136zM309 94l3-90 3 90z"/><circle cx="312" cy="88" r="17"/><path d="M297 80h30v4h-30z"/><path stroke="#ffe0a0" stroke-width="2" d="M296 88h32m-31 6h30M310 44h5m-6 10h6"/>
+<path d="M171 230v-60h12v-15l6-15 6 15v20h7v-21q-4-22 20-30v-10h4v10q24 8 20 30v21h8v-20l6-15 6 15v15h11v60z"/><path fill="#6a9278" d="M201 154h46v4h-46zm-21 25h92v3h-92zm15 10h60v24h-60z"/><path d="M190 193l34-13 34 13z"/>
+<path d="M354 225v-62l30-26 31 26v-31h35v-15h30v108z"/><path fill="url(#win)" d="M356 168h124v50H356zM418 139h62v28h-62z"/></g>
+<use href="#tree" x="125" y="249"/><use href="#tree" x="91" y="268"/><use href="#tree" x="452" y="233"/>
+<path fill="#0b302e" d="M0 300q50-76 137-64l343-8v72z"/>
+<path stroke="#9bb6a0" d="M103 230h377M117 239h363"/>
+<use href="#car" x="142" y="200"/><use href="#car" x="243" y="200"/><use href="#car" x="344" y="200"/>
+<path fill="#407063" d="M125 300q39-97 105 0zm127 0q45-97 108 0zm130 0q49-97 105 0z"/>
+<path stroke="#a5bb98" stroke-width="2" d="M126 284h48m132 4h39m79-12h31m-275 17h60m147 3h47"/></svg>
