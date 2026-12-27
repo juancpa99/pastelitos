@@ -464,7 +464,7 @@ function sheet(c) {
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
 }
 function bindForm() {
-  if ($(".dual")) bindSwipe($(".dual"));
+  if ($(".dual")) bindSwipe($(".dual"), idx === 0);
   if ($("#clue"))
     $("#clue").ontoggle = (e) => {
       if (e.target.open) e.target.dataset.used = "1";
@@ -947,7 +947,7 @@ ${installed() ? "" : btn("install", "Instalar Wortzeit " + icon("arrow"), "row")
 }
 <section class="panel"><h2>Copia de seguridad</h2><p>Datos guardados en este dispositivo.</p>
 ${btn("export", "Exportar", "soft")}${btn("import", "Importar", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<details><summary>Acerca de Wortzeit · 1.6</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
+<details><summary>Acerca de Wortzeit · 1.6.1</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
 ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")}</div>`,
     "ajustes",
   );
@@ -1197,13 +1197,16 @@ async function action(a, k) {
       }
       break;
     case "choice":
-      if (queue[idx]?.sides) leave($(".study"), +k ? 1 : -1);
-      reveal(choices[k]);
+    case "skip": {
+      const card = $("main .study");
+      if (!card || answer) break;
+      const skip = a === "skip";
+      const input = skip ? "" : choices[k];
+      if (skip || queue[idx]?.sides)
+        await leave(card, skip || +k === 0 ? -1 : 1);
+      if (card.isConnected) reveal(input);
       break;
-    case "skip":
-      leave($(".study"), -1);
-      reveal("");
-      break;
+    }
     case "key": {
       let w = $("#word");
       w.setRangeText(k, w.selectionStart, w.selectionEnd, "end");

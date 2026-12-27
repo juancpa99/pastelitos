@@ -1,50 +1,49 @@
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// The answer replaces the live card immediately. Only its inert copy flies out.
-export function leave(card, side) {
+// Keep the original question visible until it has left the stack.
+export async function leave(card, side) {
   if (!card.animate || reduced()) return;
-  const prev = card.style.transform;
-  card.style.transform = "none";
+  const prev = getComputedStyle(card).transform;
+  card.classList.remove("swing");
+  card.inert = true;
   const rect = card.getBoundingClientRect();
-  card.style.transform = prev;
-  const copy = card.cloneNode(true);
-  copy.inert = true;
-  copy.setAttribute("aria-hidden", "true");
-  for (const el of copy.querySelectorAll("[id],[data-a]")) {
-    el.removeAttribute("id");
-    el.removeAttribute("data-a");
-  }
-  Object.assign(copy.style, {
-    position: "fixed",
-    pointerEvents: "none",
-    zIndex: 12,
-    margin: "0",
-    left: rect.left + "px",
-    top: rect.top + "px",
-    width: rect.width + "px",
-    height: rect.height + "px",
-    animation: "none",
-  });
-  document.body.append(copy);
-  const motion = copy.animate(
+  const distance = side < 0 ? -rect.right - 60 : innerWidth - rect.left + 60;
+  const motion = card.animate(
     [
-      { transform: prev || "none", opacity: 1 },
+      { transform: prev, opacity: 1 },
       {
-        transform:
-          "translateX(" +
-          (side * (innerWidth + rect.width)) / 1.45 +
-          "px) rotate(" +
-          side * 13 +
-          "deg)",
-        opacity: 0,
+        transform: `translateX(${distance * 0.48}px) rotate(${side * 8}deg)`,
+        opacity: 1,
+        offset: 0.62,
+      },
+      {
+        transform: `translateX(${distance}px) rotate(${side * 14}deg)`,
+        opacity: 0.45,
       },
     ],
-    { duration: 245, easing: "cubic-bezier(.36,0,.7,.5)" },
+    {
+      duration: 380,
+      easing: "cubic-bezier(.36,.06,.65,.95)",
+      fill: "forwards",
+    },
   );
-  motion.onfinish = motion.oncancel = () => copy.remove();
+  try {
+    await motion.finished;
+  } catch {
+  } finally {
+    card.inert = false;
+    motion.cancel();
+  }
 }
 
-export function bindSwipe(card) {
+export function bindSwipe(card, first) {
+  if (first && !reduced()) card.classList.add("swing");
+  card.addEventListener("pointerdown", () => card.classList.remove("swing"), {
+    once: true,
+  });
+  card.addEventListener("animationend", (e) => {
+    if (e.animationName === "swing") card.classList.remove("swing");
+  });
   let drag;
   const buttons = card.querySelectorAll('[data-a="choice"]');
   const reset = () => {

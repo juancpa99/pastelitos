@@ -1561,3 +1561,55 @@ body:has(.dual) {
   justify-content: center;
   margin-top: 12px;
 }
+body:has(.study[inert]) {
+  overflow-x: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dual.swing {
+    animation:
+      arrive 0.28s ease-out,
+      swing 1.15s 0.42s ease-in-out;
+  }
+  .swing .direction:first-child span {
+    animation: pointLeft 1.15s 0.42s ease-in-out;
+  }
+  .swing .direction:last-child span {
+    animation: pointRight 1.15s 0.42s ease-in-out;
+  }
+  @keyframes swing {
+    0%,
+    100% {
+      transform: none;
+    }
+    21% {
+      transform: translateX(-15px) rotate(-2.2deg);
+    }
+    57% {
+      transform: translateX(15px) rotate(2.2deg);
+    }
+    81% {
+      transform: translateX(-4px) rotate(-0.6deg);
+    }
+  }
+  @keyframes pointLeft {
+    0%,
+    43%,
+    100% {
+      transform: none;
+    }
+    21% {
+      transform: translateX(-9px) scale(1.22);
+    }
+  }
+  @keyframes pointRight {
+    0%,
+    36%,
+    81%,
+    100% {
+      transform: none;
+    }
+    57% {
+      transform: translateX(9px) scale(1.22);
+    }
+  }
+}

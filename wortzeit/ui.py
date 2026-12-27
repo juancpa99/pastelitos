@@ -29,7 +29,7 @@ click('#menuToggle');assert p.locator('nav').is_visible();p.screenshot(path='/tm
 click('#menuToggle');click('h1');assert not p.locator('nav').is_visible()
 act('guide');assert p.locator('.nuance').count()==69;assert 'pp.' not in p.locator('main').text_content()
 p.fill('#findTopic','zuzumachen');assert p.locator('details:visible').count()==1
-p.fill('#findTopic','Konjunktiv');assert p.locator('details:visible').count()>=1;p.fill('#findTopic','');assert p.locator('details').count()==23;p.locator('.chapterTitle').nth(2).click();p.locator('summary').nth(8).click();click('[data-a=grammar][data-k="9"]');act('skip');assert 'worden' in p.inner_text('main');act('home');p.wait_for_selector('.hero')
+p.fill('#findTopic','Konjunktiv');assert p.locator('details:visible').count()>=1;p.fill('#findTopic','');assert p.locator('details').count()==23;p.locator('.chapterTitle').nth(2).click();p.locator('summary').nth(8).click();click('[data-a=grammar][data-k="9"]');act('skip');p.wait_for_selector('[data-a=grade]');assert 'worden' in p.inner_text('main');act('home');p.wait_for_selector('.hero')
 p.fill('#word','depender');click('#write button.primary')
 assert '¡Correcto!' in p.inner_text('main')
 audit();p.locator('summary').first.click();assert 'von + dativo' in p.inner_text('main');p.locator('summary').first.click()

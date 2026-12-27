@@ -1,4 +1,4 @@
-# Wortzeit · 1.6.0
+# Wortzeit · 1.6.1
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -84,3 +84,7 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - A dos bandas permite elegir entre dos formas en contexto mediante gesto horizontal, flechas de teclado o botones. Las opciones se barajan, con explicaciones y ejemplos al responder. Comparte las 56 tarjetas de contraste con sus identificadores y sus repasos anteriores.
 - «No lo sé» mueve la carta a la izquierda y muestra la solución. El fallo se registra al confirmar. Se respeta la preferencia del sistema para reducir el movimiento.
 - Recorrido adicional con python3 swipe_test.py en Chromium con eventos táctiles simulados.
+
+## 1.6.1 · 27/12/2026
+
+La primera tarjeta de A dos bandas se balancea una vez y las flechas acompañan el movimiento. Tocar interrumpe la indicación. La tarjeta original sale antes de mostrar la solución. Se omiten ambos movimientos si el sistema solicita reducir animaciones.
