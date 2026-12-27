@@ -1,4 +1,4 @@
-const version = "wortzeit-1.4.0";
+const version = "wortzeit-1.5.0";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -13,6 +13,9 @@ self.oninstall = (e) =>
             "content.js",
             "grammar.js",
             "browse.js",
+            "habits.js",
+            "reinforce.js",
+            "reminders.js",
             "demo.js",
             "demo-data.js",
             "lexicon.js",
@@ -58,3 +61,29 @@ self.onfetch = (e) => {
         ),
     );
 };
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(
+    (async () => {
+      const existing = (await self.clients.matchAll({ type: "window" })).find(
+        (w) =>
+          w.url.startsWith(self.registration.scope) &&
+          !new URL(w.url).searchParams.has("demo"),
+      );
+      if (existing) return existing.focus();
+      return self.clients.openWindow(self.registration.scope);
+    })(),
+  );
+});
+self.addEventListener("push", (e) => {
+  const test = e.data?.text() === "test";
+  e.waitUntil(
+    self.registration.showNotification("Wortzeit", {
+      body: test
+        ? "Aviso de prueba · Todo listo."
+        : "¿Una frase en alemán para mantener tu racha?",
+      tag: test ? "wortzeit-test" : "wortzeit-daily",
+      icon: new URL("icon.png", self.registration.scope).href,
+    }),
+  );
+});
