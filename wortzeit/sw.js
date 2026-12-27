@@ -1,4 +1,4 @@
-const version = "wortzeit-1.5.0";
+const version = "wortzeit-1.6.0";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -9,6 +9,7 @@ self.oninstall = (e) =>
             "./",
             "index.html",
             "app.js",
+            "swipe.js",
             "style.css",
             "content.js",
             "grammar.js",

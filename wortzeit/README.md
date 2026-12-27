@@ -1,4 +1,4 @@
-# Wortzeit · 1.5.0
+# Wortzeit · 1.6.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -78,3 +78,9 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 - Dos fallos de primer intento en fechas diferentes marcan una recurrencia. Dos primeros aciertos posteriores sin ayuda, en días distintos, la resuelven. La cola conserva los vencimientos FSRS y reserva hasta una tarea de refuerzo y otra de transferencia entre las nuevas cuando hay formatos disponibles. Son reglas de producto por evaluar con uso longitudinal.
 - Avisos opcionales mediante el proyecto Vercel wortzeit-push. Se despliega desde el directorio hermano del mismo nombre. Requiere Blob privado, BLOB_READ_WRITE_TOKEN, VAPID_PRIVATE_KEY, VAPID_PUBLIC_KEY y CRON_SECRET. El cron se ejecuta una vez al día a partir de las 19 UTC. Hasta 100 suscripciones. El servidor conserva la suscripción, última fecha de actividad comunicada, último aviso y hora de prueba. Desactivar elimina la entrada. La baja en el navegador se depura al recibir 404 o 410 del proveedor. El teléfono debe sincronizar por Internet antes del envío para omitir el aviso. El día del aviso sigue Madrid incluso al viajar.
 - Pruebas adicionales mediante node --test ../wortzeit-push/test.js y python3 habits_test.py. Esta última simula suscripción, entrega y presentación. En iPhone, abrir desde inicio, activar Aviso diario y usar Probar aviso. Queda por verificar en hardware la recepción real y el ciclo programado.
+
+## 1.6.0 · 27/12/2026
+
+- A dos bandas permite elegir entre dos formas en contexto mediante gesto horizontal, flechas de teclado o botones. Las opciones se barajan, con explicaciones y ejemplos al responder. Comparte las 56 tarjetas de contraste con sus identificadores y sus repasos anteriores.
+- «No lo sé» mueve la carta a la izquierda y muestra la solución. El fallo se registra al confirmar. Se respeta la preferencia del sistema para reducir el movimiento.
+- Recorrido adicional con python3 swipe_test.py en Chromium con eventos táctiles simulados.
