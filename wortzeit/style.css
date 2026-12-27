@@ -1613,3 +1613,36 @@ body:has(.study[inert]) {
     }
   }
 }
+.principalForms {
+  margin: 12px 0;
+}
+.principalForms div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0;
+}
+.principalForms b {
+  text-align: right;
+}
+.guidebook details p,
+.study .example p,
+.study details p {
+  line-height: 1.55;
+}
+#category[hidden],
+#available:empty {
+  display: none;
+}
+[data-a="go"]:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.contrast mark {
+  background: var(--light);
+  color: var(--ink);
+  font-weight: 750;
+  padding: 1px 3px;
+  border-radius: 4px;
+}

@@ -18,49 +18,46 @@ function table(v, t) {
 function tensePanel(v) {
   return `<label>Indicativo<select id="tense">${tenses.map((name, i) => `<option value="${i}">${name}</option>`).join("")}</select></label><div id="forms">${table(v, 0)}</div>${btn("forms", "Practicar este tiempo", "soft", v.id)}${v.de === "stattfinden" ? "<p>Se usa normalmente en tercera persona con un acontecimiento como sujeto.</p>" : ""}`;
 }
-import { lessons, drills, related } from "./grammar.js";
+import { lessons, drills } from "./grammar.js";
 function notes(v) {
   if (!v.mask) return "";
   let lines = [];
   if (!v.prep && regime(v))
     lines.push(
-      "En este uso, el complemento de " + v.de + " va en " + regime(v) + ".",
+      "En esta frase, el complemento de " + v.de + " va en " + regime(v) + ".",
     );
   if (v.prep)
     lines.push(
-      `<b>${v.de.endsWith(" " + v.prep) ? v.de.slice(0, -v.prep.length - 1) : v.de} + ${v.prep} + ${v.cas}</b>. Fíjate en «${v.sentence
+      `<b>${v.de.endsWith(" " + v.prep) ? v.de.slice(0, -v.prep.length - 1) : v.de} + ${v.prep} + ${v.cas}</b><br>En el ejemplo, «${v.sentence
         .split(" " + v.prep + " ")[1]
         .replace(/\.$/, "")
         .replace(
           v.type.includes("S") ? " " + v.present.split(" ").at(-1) : "§",
           "",
-        )}».`,
+        )}» va en ${v.cas} después de «${v.prep}».`,
     );
   if (v.type.includes("S"))
     lines.push(
-      `En la principal, «${v.present.split(" ").at(-1)}» se separa. Compara «${v.present}» con «${v.perfect}».`,
+      `Cuando conjugas este verbo en presente en una oración principal, «${v.present.split(" ").at(-1)}» se separa y va al final. En el participio vuelve a unirse al verbo.`,
     );
   if (v.type.includes("N"))
     lines.push(
-      "El prefijo permanece unido. El participio se forma sin añadir un ge- adicional.",
+      "El prefijo se mantiene unido al verbo. Por eso el participio se forma sin añadir ge-.",
     );
   if (v.type.includes("F"))
     lines.push(
-      "En esta acepción el pronombre cambia con la persona. En tercera persona se usa sich.",
+      "Aquí el pronombre reflexivo se refiere al sujeto. Con ich se usa mich o mir, según el caso. Con er, sie o es se usa sich.",
     );
   if (["studieren", "sich interessieren", "sich konzentrieren"].includes(v.de))
     lines.push(
-      "La terminación -ieren excluye ge- en el participio de este verbo.",
+      "Este verbo lleva el sufijo -ieren. Su participio termina en -iert y se forma sin ge-.",
     );
   if (v.type.includes("M"))
     lines.push(
-      "Con otro verbo en perfecto se emplea el doble infinitivo, como en «hat arbeiten müssen».",
+      "En el Perfekt, si el modal acompaña a otro verbo, los dos van en infinitivo. «Sie hat arbeiten müssen» significa «Tuvo que trabajar».",
     );
-  return `<details><summary>¿Por qué se usa así?</summary>${lines.map((t) => "<p>" + t + "</p>").join("")}<p lang="de">${v.present} → ${v.past} → ${v.perfect}</p>${related(
-    v,
-  )
-    .map((l) => `<p><b>${l.title}</b><br>${l.rule}</p>`)
-    .join("")}</details>`;
+  return `<details><summary>${lines.length ? "¿Por qué se usa así?" : "Formas del verbo"}</summary>${lines.map((t) => "<p>" + t + "</p>").join("")}
+ <div class="principalForms">${["Presente", "Präteritum", "Perfekt"].map((t, i) => `<div><span>${t}</span> <b lang="de">${[v.present, v.past, v.perfect][i]}</b></div>`).join("")}</div></details>`;
 }
 const chapters = [
   "La oración y el verbo",
@@ -325,20 +322,18 @@ const flyer = `<svg class="fly" viewBox="0 0 310 120" aria-hidden="true">
 <circle cx="259" cy="43" r="3" fill="white"/>
 <g transform="rotate(16 260 65)" stroke="#191914" stroke-width="2.5" stroke-linejoin="round"><path fill="#ff683b" d="M237 60h56v39h-56z"/><path d="M237 99l27-23 29 23M237 60l28 22 28-22" fill="#ff8052"/></g></g></svg>`;
 function practiceList() {
-  return `<aside>${flyer}<h2>Práctica libre</h2>${btn("sides", icon("sides") + "A dos bandas" + icon("arrow"), "row")}${btn("guide", icon("biblioteca") + "Gramática" + icon("arrow"), "row")}${[
-    ["pen", "Escribir frases", 12],
-    ["cards", "Verbos que se confunden", 13],
-    ["cards", "Vocabulario", 1],
-    ["pen", "Conjugación", 2],
-    ["chat", "En contexto", 3],
-    ["audio", "Dictado", 8],
-  ]
-    .map(([i, title, k]) =>
-      btn("practice", icon(i) + title + icon("arrow"), "row", k),
-    )
-    .join(
-      "",
-    )}${btn("mix", "Todos los ejercicios " + icon("arrow"), "link")}</aside>`;
+  return `<aside>${flyer}<h2>Práctica libre</h2>
+ ${btn("sides", icon("sides") + "Elegir entre dos" + icon("arrow"), "row")}
+ ${[
+   ["chat", 3],
+   ["pen", 12],
+   ["audio", 8],
+ ]
+   .map(([i, k]) =>
+     btn("practice", icon(i) + modes[k] + icon("arrow"), "row", k),
+   )
+   .join("")}
+ ${btn("mix", "Todos los ejercicios " + icon("arrow"), "link")}</aside>`;
 }
 const installed = () =>
   matchMedia("(display-mode: standalone)").matches ||
@@ -457,9 +452,16 @@ function sheet(c) {
   }
 
   choices = shuffle(c.options || []);
+  const label =
+    {
+      0: "Alemán → español",
+      1: "Español → alemán",
+      8: "Dictado",
+      13: "Elegir entre dos",
+    }[c.m] || modes[c.m];
   let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
-  return `<section class="study"><div class="ribbon"><small>${c.reason ? c.reason + " · " : ""}${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
-<div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11, 13].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
+  return `<section class="study"><div class="ribbon"><small>${c.reason ? c.reason + " · " : ""}${label}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
+<div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11, 13].includes(c.m) ? "de" : "es"}">${esc(c.m === 8 ? "Escucha la frase" : c.q)}</h2>${[4, 7, 8, 9, 13].includes(c.m) ? "" : "<p>" + esc(c.h) + "</p>"}${c.m === 8 ? audio(c.a) : ""}</div>
 <div id="response">${c.m === 12 ? clue(c) : ""}${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry">${c.m === 12 ? '<textarea rows="3" required maxlength="300" id="word" lang="de" aria-label="Tu respuesta" placeholder="Escribe en alemán…" autocorrect="off" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>' : `<input id="word" enterkeyhint="done" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}">`}<button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
 }
@@ -629,7 +631,16 @@ function topOfList(target) {
 const info = (v) =>
   `<div class="example"><strong lang="de">${esc(v.sentence)}</strong><p>${esc(v.tr)}</p>${v.prep ? `<b>${v.prep} + ${v.cas}</b>` : ""}</div>`;
 function pairExplanation(c) {
-  return `<div class="example"><p>${c.rule}</p>${c.examples.map((s) => '<p lang="de"><b>' + s + "</b></p>").join("")}</div>`;
+  const ordered = [c.options.indexOf(c.a), 1 - c.options.indexOf(c.a)];
+  return `<div class="example contrast"><p>${esc(c.rule)}</p>${ordered
+    .map((i) => {
+      const word = c.options[i];
+      const sentence = c.examples[i];
+      const pos = sentence.lastIndexOf(" " + word);
+      if (pos < 0) return `<p lang="de">${esc(sentence)}</p>`;
+      return `<p lang="de">${esc(sentence.slice(0, pos + 1))}<mark>${esc(word)}</mark>${esc(sentence.slice(pos + word.length + 1))}</p>`;
+    })
+    .join("")}</div>`;
 }
 function parallel(v) {
   return pairs
@@ -642,11 +653,11 @@ function parallel(v) {
 }
 function detail(v) {
   show(
-    `<div class="narrow">${btn("back", "← Biblioteca", "link")}<div class="panel"><small>${v.level ? v.level + " · Práctica estimada" + (v.goetheA1 ? " · Lema en Goethe A1" : "") : "Personal"}</small><h1 lang="de">${esc(v.de)}</h1><p>${esc(v.es)}</p>${audio(v.de)}
+    `<div class="narrow">${btn("back", "← Biblioteca", "link")}<div class="panel"><small>${v.level ? v.level + " · Nivel orientativo" + (v.goetheA1 ? " · También en la lista A1 del Goethe-Institut" : "") : "Personal"}</small><h1 lang="de">${esc(v.de)}</h1><p>${esc(v.es)}</p>${audio(v.de)}
 ${
   v.mask
     ? `<p>${[...v.type].map((t) => tags[t]).join(" · ")}</p>${tensePanel(v)}
-${v.type.includes("M") ? '<p>Sin otro infinitivo. Con otro verbo se usa el doble infinitivo en perfecto, como en <i lang="de">er hat gehen müssen</i>.</p>' : ""}
+${v.type.includes("M") ? '<p>La tabla muestra el modal usado solo. Si acompaña a otro verbo, en el Perfekt se usan dos infinitivos. Por ejemplo, <i lang="de">er hat gehen müssen</i> significa «tuvo que irse».</p>' : ""}
 ${["stehen", "liegen", "sitzen"].includes(v.de) ? "<p>Esta ficha usa haben. También se usa sein en el sur de Alemania, Austria y Suiza.</p>" : v.de === "bewegen" && v.prep ? "<p>Para motivar también se documentan bewegte y bewegt. Aquí se practica la variante fuerte.</p>" : v.de === "fahren" ? "<p>Con desplazamiento se usa sein. Con objeto directo también puede llevar haben.</p>" : ""}
 ${info(v)}${audio(v.sentence)}${notes(v)}${parallel(v)}${btn("one", "Escribir la frase", "link", v.id + ":12")}`
     : btn("edit", "Editar", "soft", v.id) +
@@ -683,8 +694,49 @@ function custom(v) {
   };
 }
 function practice() {
-  show(`<div class="narrow"><h1>Práctica libre</h1><p>Elige un tipo de ejercicio. Cuenta para tu objetivo y actualiza los repasos, incluso si practicas antes de tiempo.</p>
-<div class="panel"><label>Ejercicio<select id="mode">${options(modes, String(mode), "Mezcla sin dictado")}</select></label><label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><label class="exact"><input type="checkbox" id="exact">Solo el nivel elegido</label><label>Categoría<select id="ct">${options(tags, "", "Todas")}</select></label>${btn("go", "Practicar hasta 10 tarjetas", "primary wide")}</div>${btn("home", "Volver", "link")}</div>`);
+  show(`<div class="narrow"><h1>Todos los ejercicios</h1>
+ <div class="panel"><label>Ejercicio<select id="mode">${options(modes, String(mode), "Combinar ejercicios sin dictado")}</select></label>
+ <label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><label class="exact"><input type="checkbox" id="exact">Solo el nivel elegido</label>
+ <label id="category">Tipo de verbo<select id="ct"></select></label>
+ ${btn("go", "Empezar", "primary wide")}<p id="available" role="status"></p></div>${btn("home", "Volver", "link")}</div>`);
+  const lv = $("#lv"),
+    kind = $("#mode"),
+    ct = $("#ct"),
+    exact = $("#exact");
+  function update() {
+    exact.disabled = !lv.value;
+    if (!lv.value) exact.checked = false;
+    const pool = deck.filter(
+      (c) =>
+        (kind.value === "" ? c.m !== 8 : c.m === +kind.value) &&
+        (!lv.value ||
+          (!c.v.level
+            ? !exact.checked
+            : exact.checked
+              ? c.v.level === lv.value
+              : levels.indexOf(c.v.level) <= levels.indexOf(lv.value))),
+    );
+    const possible = Object.fromEntries(
+      Object.entries(tags).filter(([k]) =>
+        pool.some((c) => c.v.type.includes(k)),
+      ),
+    );
+    ct.innerHTML = options(possible, ct.value, "Todos");
+    $("#category").hidden = Object.keys(possible).length === 0;
+    const count = pool.filter((c) => c.v.type.includes(ct.value)).length;
+    const go = $('[data-a="go"]');
+    go.disabled = !count;
+    go.textContent = count
+      ? "Practicar " +
+        Math.min(10, count) +
+        (count === 1 ? " tarjeta" : " tarjetas")
+      : "Empezar";
+    $("#available").textContent = count
+      ? ""
+      : "No hay tarjetas para este nivel. Prueba a incluir niveles anteriores.";
+  }
+  for (const field of [lv, kind, ct, exact]) field.onchange = update;
+  update();
 }
 function shuffle(a) {
   a = [...a];
@@ -771,7 +823,7 @@ function coaching() {
  <details><summary>Cómo se reparte la sesión</summary><p>${stats.slots ? "De cada 10 tarjetas nuevas, unas <b>" + stats.slots + "</b> recuperan niveles anteriores. " + (stats.n < 10 ? "La mezcla se ajustará tras 10 respuestas." : "Se ha ajustado según tus últimas " + stats.n + " respuestas.") : "Estás practicando " + (d.level || "todos los niveles") + "."}</p>
  <p><b>${stats.consolidated}</b> tarjetas en repaso con un intervalo de al menos una semana.</p></details>
  ${reviewable.length ? btn("due", "Repasar " + Math.min(10, reviewable.length) + " de " + reviewable.length, "primary") : ""}
- ${common.length ? `<p>El ejercicio con más fallos recientes es <b>${modes[hard[0]]}</b> (${hard[1]}).</p>${btn("weak", "Reforzar este ejercicio " + icon("arrow"), "link", hard[0])}` : ""}
+ ${common.length ? `<p>Has tenido más dificultades con «${modes[hard[0]]}» (${hard[1]} ${hard[1] === 1 ? "fallo" : "fallos"}).</p>${btn("weak", "Reforzar este ejercicio " + icon("arrow"), "link", hard[0])}` : ""}
  ${challenge(steps.hard) ? btn("step", "Practicar errores de varios días " + icon("arrow"), "row", "hard") : ""}
  ${challenge(steps.stretch) ? btn("step", "Un paso más · aplicar lo aprendido " + icon("arrow"), "row", "stretch") : ""}
  </section>`;
@@ -947,7 +999,7 @@ ${installed() ? "" : btn("install", "Instalar Wortzeit " + icon("arrow"), "row")
 }
 <section class="panel"><h2>Copia de seguridad</h2><p>Datos guardados en este dispositivo.</p>
 ${btn("export", "Exportar", "soft")}${btn("import", "Importar", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<details><summary>Acerca de Wortzeit · 1.6.1</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
+<details><summary>Acerca de</summary><p>App didáctica para complementar tus clases de alemán.</p></details>
 ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")}</div>`,
     "ajustes",
   );
@@ -1116,7 +1168,8 @@ async function action(a, k) {
         (c) =>
           (mode === "" ? c.m !== 8 : c.m === +mode) && c.v.type.includes(ct),
       );
-      begin(practiceQueue(matches, lv, $("#exact").checked));
+      const list = practiceQueue(matches, lv, $("#exact").checked);
+      begin(mode === "13" ? list.map((c) => ({ ...c, sides: true })) : list);
       break;
     }
     case "sessionErrors": {

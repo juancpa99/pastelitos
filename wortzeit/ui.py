@@ -27,7 +27,7 @@ assert p.input_value('#quick')=='B1.2'
 p.wait_for_timeout(550);p.screenshot(path='/tmp/mobile.png')
 click('#menuToggle');assert p.locator('nav').is_visible();p.screenshot(path='/tmp/menu.png');p.keyboard.press('Escape');assert not p.locator('nav').is_visible()
 click('#menuToggle');click('h1');assert not p.locator('nav').is_visible()
-act('guide');assert p.locator('.nuance').count()==69;assert 'pp.' not in p.locator('main').text_content()
+tab('biblioteca');act('guide');assert p.locator('.nuance').count()==69;assert 'pp.' not in p.locator('main').text_content()
 p.fill('#findTopic','zuzumachen');assert p.locator('details:visible').count()==1
 p.fill('#findTopic','Konjunktiv');assert p.locator('details:visible').count()>=1;p.fill('#findTopic','');assert p.locator('details').count()==23;p.locator('.chapterTitle').nth(2).click();p.locator('summary').nth(8).click();click('[data-a=grammar][data-k="9"]');act('skip');p.wait_for_selector('[data-a=grade]');assert 'worden' in p.inner_text('main');act('home');p.wait_for_selector('.hero')
 p.fill('#word','depender');click('#write button.primary')
@@ -61,6 +61,6 @@ tab('hoy')
 for i in range(14):
  act('mix');p.select_option('#mode',str(i));act('go');p.wait_for_selector('.study');act('skip');act('grade');p.wait_for_function("!document.querySelector('[data-a=grade]')");act('home')
 click('[data-a=practice][data-k="12"]');p.fill('#word','Meine Antwort');click('#write button.primary');assert 'Aceptar mi variante' in p.inner_text('main');act('home')
-click('[data-a=practice][data-k="13"]');act('choice');assert p.locator('.example p').count()>=3;act('home')
+act('sides');act('choice');p.wait_for_selector('[data-a=grade]');assert p.locator('.example p').count()>=3;act('home')
 tab("hoy");p.select_option("#quick","C2");p.wait_for_function("document.querySelector('#quick').value==='C2'");p.wait_for_timeout(350);p.reload();p.wait_for_selector(".hero");assert p.input_value("#quick")=="C2"
 p.context.set_offline(True);p.reload();p.wait_for_selector('.hero');act('practice');p.wait_for_selector('.study');print('PASS offline, import, edit, session, modes')

@@ -1,4 +1,4 @@
-# Wortzeit · 1.6.1
+# Wortzeit · 1.7.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -88,3 +88,11 @@ El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba
 ## 1.6.1 · 27/12/2026
 
 La primera tarjeta de A dos bandas se balancea una vez y las flechas acompañan el movimiento. Tocar interrumpe la indicación. La tarjeta original sale antes de mostrar la solución. Se omiten ambos movimientos si el sistema solicita reducir animaciones.
+
+## 1.7.0 · 27/12/2026
+
+- Inicio agrupa por acción y conserva cuatro accesos rápidos. «Elegir entre dos» abre A dos bandas. Biblioteca reúne las fichas y la guía de gramática. Todos los ejercicios muestra los 14 formatos y filtra las categorías compatibles.
+- Revisión del español en las 23 lecciones, 69 ampliaciones, 28 pares de contraste y cuatro actividades avanzadas. La comparación empieza con la respuesta de la tarjeta y destaca la palabra que cambia. Las fichas dejan de añadir lecciones genéricas por tipo de verbo.
+- Los identificadores, las respuestas esperadas y el historial de repaso se conservan. Se simplifica Acerca de.
+- Ensayo móvil con python3 navigation_test.py. Comprueba los accesos, la búsqueda de teoría, los filtros sin resultados y el texto de Ajustes. Queda por evaluar la comprensión con alumnos.
+- Referencias de revisión: [W3C, títulos y etiquetas](https://www.w3.org/WAI/WCAG21/Understanding/headings-and-labels), [IDS, posición verbal](https://grammis.ids-mannheim.de/terms/view/542) y [IDS, bitten](https://grammis.ids-mannheim.de/verbs/view/400415/1).
