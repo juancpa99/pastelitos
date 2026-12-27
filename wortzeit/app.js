@@ -1,3 +1,4 @@
+import { bindSpeech, clearSpeech, speak, stopSpeech } from "./speech.js";
 import { bindSwipe, leave } from "./swipe.js";
 import { streak, localDay } from "./habits.js";
 import { patterns, followUps } from "./reinforce.js";
@@ -296,6 +297,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 function show(html, tab = "hoy") {
+  stopSpeech();
   setMenu(false);
   $("nav").innerHTML = Object.entries(names)
     .map(
@@ -390,6 +392,7 @@ function askReset() {
       try {
         await clearReminder();
         d = await reset();
+        clearSpeech();
         localStorage.removeItem("wortzeit.intro");
         localStorage.setItem("wortzeit.reset", crypto.randomUUID());
         level = search = cat = shelf = lastVerb = "";
@@ -985,6 +988,7 @@ ${consolidation()}
     "progreso",
   );
 }
+const refreshSpeech = bindSpeech(notice);
 function settings() {
   show(
     `<div class="narrow settings"><h1>Ajustes</h1><form id="prefs"><label>Ejercicios al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
@@ -993,7 +997,12 @@ function settings() {
 ${
   demoMode
     ? ""
-    : `<details id="reminder"><summary>Aviso diario</summary><p>Solo si no has practicado. A partir de las 20 h en Madrid (21 h en verano).</p><p>Se guardan tu suscripción y la fecha de práctica.</p>
+    : `<details id="voicePanel"><summary>Voz alemana</summary>
+<label>Voz<select id="germanVoice"></select></label>
+<label>Velocidad<select id="speechRate"><option value="0.8">0,8 ×</option><option value="0.9">0,9 ×</option><option value="1">Normal</option><option value="1.1">1,1 ×</option></select></label>
+<button type="button" class="soft" id="previewVoice">${icon("audio")} Probar voz</button>
+<p id="voiceTip" class="muted" hidden></p></details>
+<details id="reminder"><summary>Aviso diario</summary><p>Solo si no has practicado. A partir de las 20 h en Madrid (21 h en verano).</p><p>Se guardan tu suscripción y la fecha de práctica.</p>
 <button class="primary" id="alarmToggle">Activar</button> <button class="soft" id="testNotice" hidden>Probar aviso</button><div id="alarmStatus" role="status"></div></details>
 ${installed() ? "" : btn("install", "Instalar Wortzeit " + icon("arrow"), "row")}`
 }
@@ -1016,6 +1025,7 @@ ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")
       "<p>Los cambios de esta demo son temporales. Al recargar se reinicia la simulación.</p>";
     return;
   }
+  refreshSpeech();
   bindReminder($("#reminder"), d);
   $("#file").onchange = async (e) => {
     let file = e.target.files[0];
@@ -1060,23 +1070,6 @@ async function persist() {
       "No se pudo guardar. Comprueba el espacio disponible y vuelve a abrir la app.";
     throw e;
   }
-}
-function speak(t) {
-  if (!window.speechSynthesis)
-    return notice("Este navegador no admite lectura en voz alta.");
-  speechSynthesis.cancel();
-  let u = new SpeechSynthesisUtterance(t);
-  u.lang = "de-DE";
-  u.rate = 0.88;
-  let voices = speechSynthesis
-    .getVoices()
-    .filter((v) => v.lang.startsWith("de"));
-  if (voices.length) u.voice = voices.find((v) => v.localService) || voices[0];
-  u.onerror = (e) => {
-    if (!["canceled", "interrupted"].includes(e.error))
-      notice("Comprueba la voz alemana y la conexión.");
-  };
-  speechSynthesis.speak(u);
 }
 async function action(a, k) {
   if (demoMode && ["import", "export"].includes(a)) return;
@@ -1231,7 +1224,7 @@ async function action(a, k) {
       begin(shuffle(deck.filter((c) => c.v === v && c.m !== 8)).slice(0, 10));
       break;
     case "audio":
-      speak(k);
+      speak(k, notice);
       break;
     case "new":
       custom();
