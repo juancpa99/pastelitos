@@ -1,4 +1,4 @@
-# Wortzeit · 1.7.1
+# Wortzeit · 1.7.2
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -102,3 +102,10 @@ La primera tarjeta de A dos bandas se balancea una vez y las flechas acompañan 
 Ajustes permite escuchar una muestra y escoger la voz y la velocidad para todas las actividades. La selección automática ordena las voces alemanas según las etiquetas de calidad del sistema y prioriza las instaladas. La velocidad inicial es la normal del sintetizador. Las voces en línea pueden transmitir la frase a su proveedor. Si una falla, se intenta una voz instalada. Las preferencias de audio se guardan en este dispositivo, fuera de las copias de progreso, y se eliminan al reiniciar. La lista depende del navegador.
 
 Pruebas con python3 speech_test.py y el servidor local del puerto 8111. La síntesis se simula para verificar selección, velocidad, recarga, dictado, pérdida de conexión y reinicio. La comparación auditiva se realiza con Probar voz en el dispositivo.
+
+## 1.7.2 · Bienvenida y avisos
+
+- La app instalada pregunta el nombre al entrar en Hoy. Se puede omitir, editar o vaciar desde Ajustes. Se guarda en localStorage y Cache Storage para que el worker lo lea sin conexión. El borrado local elimina ambos. El nombre no se envía al servidor ni viaja en la copia de progreso.
+- Un saludo automático por instalación al activar los avisos o al abrir la app actualizada con avisos activos. La prueba manual sigue disponible. El aviso diario mantiene la comprobación de actividad y rota diez mensajes por fecha.
+- Margen adicional en iOS instalado e instrucciones de instalación desde Chrome.
+- welcome_test.py simula una instalación con avisos activos, el envío y la presentación. La entrega y el desenfoque de la barra del sistema requieren comprobación en iPhone.

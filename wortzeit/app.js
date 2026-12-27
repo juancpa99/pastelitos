@@ -2,7 +2,15 @@ import { bindSpeech, clearSpeech, speak, stopSpeech } from "./speech.js";
 import { bindSwipe, leave } from "./swipe.js";
 import { streak, localDay } from "./habits.js";
 import { patterns, followUps } from "./reinforce.js";
-import { bindReminder, checkReminder, clearReminder } from "./reminders.js";
+import {
+  firstName,
+  saveName,
+  clearName,
+  welcome,
+  bindReminder,
+  checkReminder,
+  clearReminder,
+} from "./reminders.js";
 import { clean, pageOf, mistakes } from "./browse.js";
 import { additional, pairs } from "./pairs.js";
 import { learning, sentenceHint, delayed } from "./memory.js";
@@ -343,6 +351,7 @@ const installed = () =>
 const ios = () =>
   /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (ios() && installed()) document.documentElement.classList.add("ios-app");
 function dialog(title, content, confirmLabel, accept, destructive = false) {
   const el = document.createElement("dialog");
   el.setAttribute("aria-labelledby", "dialogTitle");
@@ -354,12 +363,46 @@ function dialog(title, content, confirmLabel, accept, destructive = false) {
   };
   el.showModal();
 }
+function introduce() {
+  const el = document.createElement("dialog");
+  el.setAttribute("aria-labelledby", "helloTitle");
+  el.innerHTML = `<form method="dialog"><img src="icon.png" alt="" width="50" height="50"><h2 lang="de" id="helloTitle">Wie heißt du?</h2>
+  <label>¿Cómo te llamas?<input id="helloName" maxlength="30" autocomplete="given-name" placeholder="Tu nombre" required pattern=".*\\S.*"></label>
+  <button class="primary wide" value="save">Empezar</button><button class="link wide" formnovalidate value="skip">Ahora no</button></form>`;
+  document.body.append(el);
+  el.onclose = async () => {
+    const name =
+      el.returnValue === "save" ? el.querySelector("input").value : "";
+    el.remove();
+    localStorage.setItem("wortzeit.introduced", "1");
+    await saveName(name).catch(() =>
+      notice("No se pudo guardar el nombre para los avisos."),
+    );
+    welcome().catch(() =>
+      notice("No se pudo enviar el saludo. Prueba en Ajustes."),
+    );
+  };
+  el.showModal();
+}
 function installHelp() {
   const share =
     '<svg width="20" height="22" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V2m-5 5 5-5 5 5M6 10H3v12h18V10h-3"/></svg>';
+  const embedded =
+    /GSA\/|googlequicksearchbox|; wv\)|Instagram|FBAN|FBAV/i.test(
+      navigator.userAgent,
+    );
+  const steps =
+    (embedded
+      ? "<li>Abre el enlace en <b>Chrome</b> desde el menú de la app.</li>"
+      : "") +
+    (ios()
+      ? "<li>Pulsa " +
+        share +
+        " <b>Compartir</b>.</li><li>Elige <b>Añadir a pantalla de inicio</b> y pulsa <b>Añadir</b>.</li>"
+      : "<li>Abre el menú ⋮ del navegador.</li><li>Elige <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b> y confirma.</li>");
   dialog(
     "Wortzeit en tu móvil",
-    `<img class="installLogo" src="icon.png" alt=""><p>Ábrela desde la pantalla de inicio y estudia sin conexión.</p><ol>${ios() ? "<li>Abre Wortzeit en Safari.</li><li>Pulsa " + share + " <b>Compartir</b>.</li><li>Elige <b>Añadir a pantalla de inicio</b> y confirma.</li>" : "<li>Abre el menú del navegador.</li><li>Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.</li>"}</ol>`,
+    `<img class="installLogo" src="icon.png" alt=""><p>Ábrela desde la pantalla de inicio y estudia sin conexión.</p><ol>${steps}</ol>`,
     "Entendido",
     () => {},
   );
@@ -391,9 +434,11 @@ function askReset() {
     async () => {
       try {
         await clearReminder();
+        await clearName();
         d = await reset();
         clearSpeech();
         localStorage.removeItem("wortzeit.intro");
+        localStorage.removeItem("wortzeit.introduced");
         localStorage.setItem("wortzeit.reset", crypto.randomUUID());
         level = search = cat = shelf = lastVerb = "";
         bookPage = 0;
@@ -991,7 +1036,7 @@ ${consolidation()}
 const refreshSpeech = bindSpeech(notice);
 function settings() {
   show(
-    `<div class="narrow settings"><h1>Ajustes</h1><form id="prefs"><label>Ejercicios al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
+    `<div class="narrow settings"><h1>Ajustes</h1><form id="prefs">${demoMode ? "" : '<label>Nombre<input id="firstName" maxlength="30" autocomplete="given-name"></label>'}<label>Ejercicios al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
 <label>Nivel<select id="lv">${options(levelopts, d.level, "Todos")}</select></label>
 <label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary wide">Guardar ajustes</button></form>
 ${
@@ -1014,6 +1059,10 @@ ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")
   );
   $("#prefs").onsubmit = async (e) => {
     e.preventDefault();
+    if (!demoMode)
+      await saveName($("#firstName").value).catch(() =>
+        notice("No se pudo actualizar el nombre de los avisos."),
+      );
     d.goal = +$("#goal").value;
     d.theme = $("#theme").value || "auto";
     d.level = $("#lv").value;
@@ -1026,6 +1075,7 @@ ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")
     return;
   }
   refreshSpeech();
+  $("#firstName").value = firstName();
   bindReminder($("#reminder"), d);
   $("#file").onchange = async (e) => {
     let file = e.target.files[0];
@@ -1370,6 +1420,14 @@ try {
     window.addEventListener("focus", remind);
     window.addEventListener("online", remind);
     remind();
+    if (
+      $(".hero") &&
+      installed() &&
+      !firstName() &&
+      !localStorage.getItem("wortzeit.introduced")
+    )
+      introduce();
+    else if (installed()) welcome().catch(() => {});
     if ($(".hero") && !installed() && (ios() || navigator.maxTouchPoints > 0)) {
       try {
         if (!localStorage.getItem("wortzeit.intro")) {
