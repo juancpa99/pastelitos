@@ -1,3 +1,4 @@
+import { bindSwipe, leave } from "./swipe.js";
 import { streak, localDay } from "./habits.js";
 import { patterns, followUps } from "./reinforce.js";
 import { bindReminder, checkReminder, clearReminder } from "./reminders.js";
@@ -207,6 +208,7 @@ const paths = {
   audio: "M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18",
   arrow: "M3 12H21M14 5L21 12L14 19",
   cards: "M4 7H18V21H4ZM8 3H22V17",
+  sides: "M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5",
   pen: "M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10",
   chat: "M3 4H21V17H10L5 21V17H3ZM7 9H17M7 13H13",
 };
@@ -271,6 +273,26 @@ document.addEventListener("focusin", (e) => {
   if (!menu.contains(e.target) && e.target !== toggle) setMenu(false);
 });
 document.addEventListener("keydown", (e) => {
+  if (
+    ["ArrowLeft", "ArrowRight"].includes(e.key) &&
+    !e.repeat &&
+    !e.altKey &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !$("dialog") &&
+    menu.hidden
+  ) {
+    const button = $(
+      '.dual [data-a="choice"][data-k="' +
+        (e.key === "ArrowLeft" ? 0 : 1) +
+        '"]',
+    );
+    if (button) {
+      e.preventDefault();
+      button.click();
+      return;
+    }
+  }
   if (e.key === "Escape" && !menu.hidden) {
     setMenu(false);
     toggle.focus();
@@ -303,7 +325,7 @@ const flyer = `<svg class="fly" viewBox="0 0 310 120" aria-hidden="true">
 <circle cx="259" cy="43" r="3" fill="white"/>
 <g transform="rotate(16 260 65)" stroke="#191914" stroke-width="2.5" stroke-linejoin="round"><path fill="#ff683b" d="M237 60h56v39h-56z"/><path d="M237 99l27-23 29 23M237 60l28 22 28-22" fill="#ff8052"/></g></g></svg>`;
 function practiceList() {
-  return `<aside>${flyer}<h2>Práctica libre</h2>${btn("guide", icon("biblioteca") + "Gramática" + icon("arrow"), "row")}${[
+  return `<aside>${flyer}<h2>Práctica libre</h2>${btn("sides", icon("sides") + "A dos bandas" + icon("arrow"), "row")}${btn("guide", icon("biblioteca") + "Gramática" + icon("arrow"), "row")}${[
     ["pen", "Escribir frases", 12],
     ["cards", "Verbos que se confunden", 13],
     ["cards", "Vocabulario", 1],
@@ -427,6 +449,13 @@ function clue(c) {
   return `<details id="clue"><summary>Necesito una pista</summary>Empieza por <b lang="de">${esc(words[0])}</b>. El modelo tiene ${words.length} palabras. <p lang="de">${esc(shuffle(words.slice(1)).join(" · "))}</p></details>`;
 }
 function sheet(c) {
+  if (c.sides) {
+    choices = shuffle(c.options);
+    return `<section class="study dual"><div class="ribbon"><small>A dos bandas</small><span class="source">${c.v.level}</span></div>
+  <div class="prompt"><h2 class="long" lang="de">${esc(c.q)}</h2><p>Desliza la tarjeta o toca una opción</p></div>
+  <div id="response"><div class="directions">${choices.map((word, i) => btn("choice", '<span aria-hidden="true">' + (i ? "→" : "←") + '</span><b lang="de">' + esc(word) + "</b>", "direction", i)).join("")}</div><div class="tools">${btn("skip", "No lo sé", "link")}</div></div></section>`;
+  }
+
   choices = shuffle(c.options || []);
   let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
   return `<section class="study"><div class="ribbon"><small>${c.reason ? c.reason + " · " : ""}${modes[c.m]}</small><span class="source">${c.v.level || "Personal"}</span>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : ""}</div>
@@ -435,6 +464,7 @@ function sheet(c) {
 <div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
 }
 function bindForm() {
+  if ($(".dual")) bindSwipe($(".dual"));
   if ($("#clue"))
     $("#clue").ontoggle = (e) => {
       if (e.target.open) e.target.dataset.used = "1";
@@ -694,7 +724,14 @@ function reveal(input) {
     q: c.m === 8 ? "Dictado" : c.m === 2 ? c.q + " · " + c.h : c.q,
     answer: c.a,
   };
-  $(".study").classList.add(error ? "again" : "right");
+  const card = $(".study");
+  if (card.classList.contains("dual")) {
+    card.onpointerdown = card.onpointermove = card.onpointerup = null;
+    card.classList.remove("dual");
+    card.style.transform = "";
+    card.removeAttribute("data-lean");
+  }
+  card.classList.add(error ? "again" : "right");
   $("#response").innerHTML =
     `<div role="status"><b>${error ? (c.m === 12 ? "Una posible respuesta" : "Para repasar") : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${c.m === 12 && error ? "<p>" + sentenceHint(input, c) + "</p>" : ""}${c.m === 13 ? pairExplanation(c) : v.mask && c.m !== 12 ? info(v) : ""}${c.m === 13 ? audio(c.examples[c.options.indexOf(c.a)]) : c.lesson ? `<div class="example"><strong>${c.lesson.title}</strong><p>${c.lesson.rule}</p>${c.lesson.es && c.m !== 12 ? "<p>" + c.lesson.es + "</p>" : ""}</div>${audio(c.m === 12 ? c.a : c.q.includes("___") ? c.q.replace("___", c.a) : c.q)}` : audio(v.sentence || v.de) + notes(v)}</div>
 ${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8, 12, 10].includes(c.m) ? btn("grade", "Aceptar mi variante", "link", 3) : "") : `<p>${answer.hinted ? "Con pista · se guardará como difícil" : "¿Cuánto te ha costado?"}</p><div class="grades">${(answer.hinted ? ["Continuar"] : ["Mucho", "Normal", "Poco"]).map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
@@ -910,7 +947,7 @@ ${installed() ? "" : btn("install", "Instalar Wortzeit " + icon("arrow"), "row")
 }
 <section class="panel"><h2>Copia de seguridad</h2><p>Datos guardados en este dispositivo.</p>
 ${btn("export", "Exportar", "soft")}${btn("import", "Importar", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<details><summary>Acerca de Wortzeit · 1.5</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
+<details><summary>Acerca de Wortzeit · 1.6</summary><p>Basada en <cite>Verbos alemanes</cite>, de José Manuel Pineda Benedicto, Espasa. Niveles orientativos.</p><p>La voz del sistema puede usar servicios externos. FSRS programa los repasos.</p></details>
 ${demoMode ? "" : btn("reset", "Borrar datos de este dispositivo", "link erase")}</div>`,
     "ajustes",
   );
@@ -1052,6 +1089,9 @@ async function action(a, k) {
           : drills.filter((c) => c.lesson.num === +k),
       );
       break;
+    case "sides":
+      begin(practiceQueue(pairs, d.level).map((c) => ({ ...c, sides: true })));
+      break;
     case "mix":
       mode = "";
       practice();
@@ -1157,9 +1197,11 @@ async function action(a, k) {
       }
       break;
     case "choice":
+      if (queue[idx]?.sides) leave($(".study"), +k ? 1 : -1);
       reveal(choices[k]);
       break;
     case "skip":
+      leave($(".study"), -1);
       reveal("");
       break;
     case "key": {

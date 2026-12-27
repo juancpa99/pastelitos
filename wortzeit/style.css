@@ -1497,3 +1497,67 @@ dialog .danger {
     }
   }
 }
+body:has(.dual) {
+  overflow-x: clip;
+}
+.dual {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  transform-origin: 50% 90%;
+}
+.dual:active {
+  cursor: grabbing;
+}
+.dual .prompt {
+  min-height: clamp(170px, 31svh, 310px);
+}
+.dual .prompt .long {
+  font-size: clamp(26px, 8cqw, 42px);
+  line-height: 1.16;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dual .prompt p {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 24px;
+}
+.directions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.direction {
+  border: 1.8px solid;
+  border-radius: 15px;
+  display: grid;
+  place-content: center;
+  min-height: 96px;
+  padding: 8px 4px;
+  gap: 4px;
+  background: #d5dcff;
+  color: #181917;
+  overflow-wrap: anywhere;
+  box-shadow: 0 3px 0;
+  font-size: clamp(16px, 5.6cqw, 22px);
+}
+.direction + button {
+  background: #b8ebd4;
+}
+.direction span {
+  font-size: 30px;
+  line-height: 1;
+}
+.dual[data-lean="0"] .direction:first-child,
+.dual[data-lean="1"] .direction:last-child,
+.direction:active {
+  background: #1a1b19;
+  color: white;
+  box-shadow: none;
+}
+.dual .tools {
+  justify-content: center;
+  margin-top: 12px;
+}
