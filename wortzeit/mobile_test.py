@@ -41,7 +41,7 @@ p.wait_for_selector('.end')
 tab('progreso');p.wait_for_selector('.grid');assert 'Recuerdo en otro día' in p.inner_text('main')
 tab('biblioteca');p.fill('#search','schaffen');assert p.locator('.line').count()==2
 p.locator('.line').last.click();assert 'schuf' in p.locator('main').text_content()
-p.get_by_text('Comparar con schaffen').click();act('one');act('skip')
+p.get_by_text('Comparar con schaffen').click();act('one');act('skip');p.wait_for_selector('[data-a=grade]')
 assert 'geschafft' in p.inner_text('main') and 'geschaffen' in p.inner_text('main')
 tab('hoy');p.wait_for_selector('.hero');p.context.set_offline(True);p.reload();p.wait_for_selector('.hero');act('guide');assert p.locator('.nuance').count()==69
 print('PASS diagrams, contrast, writing, hints, progress, offline')
