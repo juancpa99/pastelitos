@@ -1,3 +1,4 @@
+import { tenses, persons, conjugate } from "./forms.js";
 // One row per sense. Brackets mark exactly the material to retrieve.
 const source = `A1|sein|ser / estar|IA|ist|war|ist gewesen|Heute [ist] der Markt offen.|Hoy el mercado está abierto.
 A1|haben|tener|IA|hat|hatte|hat gehabt|Mila [hat] zwei Brüder.|Mila tiene dos hermanos.
@@ -46,7 +47,38 @@ B2|bestehen|insistir en|IN|besteht|bestand|hat bestanden|Er [besteht] auf einer 
 B2|widersprechen|contradecir|IN|widerspricht|widersprach|hat widersprochen|Dieser Befund [widerspricht] der These.|Este hallazgo contradice la tesis.
 C1|bedürfen|precisar / requerir|IN|bedarf|bedurfte|hat bedurft|Der Entwurf [bedarf] einer Überarbeitung.|El borrador requiere una revisión.
 C1|sich beziehen|referirse a|IFN|bezieht sich|bezog sich|hat sich bezogen|Der Bericht [bezieht sich] auf den Vorfall.|El informe se refiere al incidente.|auf|acusativo
-C2|gedenken|conmemorar / recordar solemnemente|IN|gedenkt|gedachte|hat gedacht|Die Stadt [gedenkt] der Opfer.|La ciudad rinde homenaje a las víctimas.`;
+C2|gedenken|conmemorar / recordar solemnemente|IN|gedenkt|gedachte|hat gedacht|Die Stadt [gedenkt] der Opfer.|La ciudad rinde homenaje a las víctimas.
+B1.2|abhängen|depender de / depender|IS|hängt ab|hing ab|hat abgehangen|Ob wir fahren, [hängt] von deiner Antwort [ab].|Que vayamos depende de tu respuesta.|von|dativo
+B1.2|sich entscheiden|decidirse por / optar por|IFN|entscheidet sich|entschied sich|hat sich entschieden|Nach dem Gespräch [entscheidet sich] Paula für den Sprachkurs.|Después de la conversación, Paula se decide por el curso de idiomas.|für|acusativo
+B1.2|sich gewöhnen|acostumbrarse a / acostumbrarse|RFN|gewöhnt sich|gewöhnte sich|hat sich gewöhnt|Er [gewöhnt sich] langsam an den Lärm der Straße.|Poco a poco se acostumbra al ruido de la calle.|an|acusativo
+B1.2|sich beschweren|quejarse de / quejarse|RFN|beschwert sich|beschwerte sich|hat sich beschwert|Die Mieterin [beschwert sich] über die hohe Rechnung.|La inquilina se queja de lo elevada que es la factura.|über|acusativo
+B1.2|rechnen|contar con / prever|R|rechnet|rechnete|hat gerechnet|Die Bahn [rechnet] wegen des Streiks mit längeren Wartezeiten.|La compañía ferroviaria prevé esperas más largas por la huelga.|mit|dativo
+B1.2|sich vorbereiten|prepararse para / prepararse|RFS|bereitet sich vor|bereitete sich vor|hat sich vorbereitet|Er [bereitet sich] auf das Vorstellungsgespräch [vor].|Se prepara para la entrevista de trabajo.|auf|acusativo
+B1.2|sich erkundigen|informarse sobre / preguntar por|RFN|erkundigt sich|erkundigte sich|hat sich erkundigt|Sie [erkundigt sich] nach den Öffnungszeiten.|Ella pregunta por el horario de apertura.|nach|dativo
+B1.2|sich unterhalten|conversar con / conversar / charlar|IFN|unterhält sich|unterhielt sich|hat sich unterhalten|Er [unterhält sich] mit seiner neuen Nachbarin.|Él charla con su nueva vecina.|mit|dativo
+B1.2|sich bemühen|esforzarse por / esforzarse|RFN|bemüht sich|bemühte sich|hat sich bemüht|Der Verein [bemüht sich] um eine schnelle Lösung.|La asociación se esfuerza por encontrar una solución rápida.|um|acusativo
+B1.2|sich konzentrieren|concentrarse en / concentrarse|RF|konzentriert sich|konzentrierte sich|hat sich konzentriert|Sie [konzentriert sich] auf den letzten Abschnitt.|Ella se concentra en el último apartado.|auf|acusativo
+B1.2|nachdenken|reflexionar sobre / reflexionar|IS|denkt nach|dachte nach|hat nachgedacht|Leon [denkt] über das Angebot [nach].|Leon reflexiona sobre la oferta.|über|acusativo
+B1.2|sich verabschieden|despedirse de / despedirse|RFN|verabschiedet sich|verabschiedete sich|hat sich verabschiedet|Sie [verabschiedet sich] von ihren Kollegen.|Se despide de sus compañeros.|von|dativo
+B1.2|sich beschäftigen|ocuparse de un tema / dedicarse a|RFN|beschäftigt sich|beschäftigte sich|hat sich beschäftigt|Der Artikel [beschäftigt sich] mit dem Wohnungsmarkt.|El artículo trata del mercado de la vivienda.|mit|dativo
+B1.2|sich interessieren|interesarse por / interesarse|RF|interessiert sich|interessierte sich|hat sich interessiert|Sie [interessiert sich] für erneuerbare Energien.|Ella se interesa por las energías renovables.|für|acusativo
+B1.2|sich eignen|ser adecuado para / ser apto para|RF|eignet sich|eignete sich|hat sich geeignet|Das Buch [eignet sich] für den Unterricht.|El libro es adecuado para las clases.|für|acusativo
+B1.2|bestehen aus|estar compuesto de / constar de|IN|besteht|bestand|hat bestanden|Der Test [besteht] aus drei Teilen.|La prueba consta de tres partes.|aus|dativo
+B1.2|ablehnen|rechazar|RS|lehnt ab|lehnte ab|hat abgelehnt|Die Behörde [lehnt] den Antrag [ab].|La administración rechaza la solicitud.
+B1.2|verschieben|aplazar / posponer|IN|verschiebt|verschob|hat verschoben|Die Ärztin [verschiebt] den Termin auf Freitag.|La médica aplaza la cita al viernes.
+B1.2|vorschlagen|proponer / sugerir|IS|schlägt vor|schlug vor|hat vorgeschlagen|Er [schlägt] einen anderen Treffpunkt [vor].|Él propone otro lugar de encuentro.
+B1.2|stattfinden|tener lugar / celebrarse|IS|findet statt|fand statt|hat stattgefunden|Die Sitzung [findet] diesmal online [statt].|Esta vez la reunión se celebra por internet.
+B1|sich bedanken|dar las gracias / agradecer|RFN|bedankt sich|bedankte sich|hat sich bedankt|Er [bedankt sich] bei seiner Kollegin.|Él le da las gracias a su compañera.|bei|dativo
+B1|bitten|pedir / solicitar|I|bittet|bat|hat gebeten|Sie [bittet] um einen Rückruf.|Pide que le devuelvan la llamada.|um|acusativo
+B2|ausgehen|partir de / dar por hecho|IS|geht aus|ging aus|ist ausgegangen|Die Studie [geht] von einer anderen Annahme [aus].|El estudio parte de otro supuesto.|von|dativo
+B2|hinweisen|señalar / advertir de|IS|weist hin|wies hin|hat hingewiesen|Er [weist] auf eine Ausnahme [hin].|Señala una excepción.|auf|acusativo
+B2|beitragen|contribuir a / contribuir|IS|trägt bei|trug bei|hat beigetragen|Die Maßnahme [trägt] zu einer Verbesserung [bei].|La medida contribuye a una mejora.|zu|dativo
+C1|absehen|abstenerse de / desistir de|IS|sieht ab|sah ab|hat abgesehen|Die Behörde [sieht] von einer Strafe [ab].|La administración decide no imponer una sanción.|von|dativo
+C1|beruhen|basarse en / fundarse en|RN|beruht|beruhte|hat beruht|Das Urteil [beruht] auf einem Irrtum.|La sentencia se basa en un error.|auf|dativo
+C1|sich beschränken|limitarse a|RFN|beschränkt sich|beschränkte sich|hat sich beschränkt|Der Bericht [beschränkt sich] auf die Ergebnisse.|El informe se limita a los resultados.|auf|acusativo
+C2|sich enthalten|abstenerse en una votación / abstenerse|IFN|enthält sich|enthielt sich|hat sich enthalten|Der Vorsitzende [enthält sich] der Stimme.|El presidente se abstiene en la votación.
+C2|sich entziehen|sustraerse a / eludir|IFN|entzieht sich|entzog sich|hat sich entzogen|Er [entzieht sich] seiner Verantwortung.|Elude su responsabilidad.
+C2|sich bedienen|valerse de / servirse de|RFN|bedient sich|bediente sich|hat sich bedient|Die Autorin [bedient sich] einer Metapher.|La autora se vale de una metáfora.`;
 export const tags = {
   R: "Regular",
   I: "Irregular",
@@ -58,7 +90,7 @@ export const tags = {
   P: "Con preposición",
   U: "Personal",
 };
-export const levels = ["A1", "A2", "B1", "B2", "C1", "C2"];
+export const levels = ["A1", "A2", "B1", "B1.2", "B2", "C1", "C2"];
 export const verbs = source.split("\n").map((line) => {
   let [level, de, es, type, present, past, perfect, mask, tr, prep, cas] =
     line.split("|");
@@ -94,8 +126,31 @@ export const modes = [
   "Comprensión",
   "Dictado",
   "Asociación",
+  "Gramática",
+  "Régimen y caso",
 ];
 export const times = ["Präsens", "Präteritum", "Perfekt"];
+const direct = {
+  bedürfen: "genitivo",
+  gedenken: "genitivo",
+  "sich bedienen": "genitivo",
+  "sich enthalten": "genitivo",
+  "sich entziehen": "dativo",
+  widersprechen: "dativo",
+  helfen: "dativo",
+  besuchen: "acusativo",
+  verstehen: "acusativo",
+  ablehnen: "acusativo",
+  verschieben: "acusativo",
+  vorschlagen: "acusativo",
+  anrufen: "acusativo",
+  suchen: "acusativo",
+  kennen: "acusativo",
+  lesen: "acusativo",
+  kaufen: "acusativo",
+};
+export const regime = (v) => v.cas || direct[v.id];
+
 export function cards(list) {
   return list.flatMap((v, i) => {
     let { de, es, present, past, perfect, mask, tr, prep, sentence, type } = v;
@@ -104,19 +159,36 @@ export function cards(list) {
       out.push({ id: v.id + ":" + key, v, m, q, a, h, options });
     }
     add(0, de, es, "Traduce al español");
-    add(1, es.split(" / ")[0], de, "Escribe el infinitivo alemán");
+    add(
+      1,
+      es.split(" / ")[0],
+      de,
+      de === "bestehen aus"
+        ? "Escribe el infinitivo con su preposición"
+        : "Escribe el infinitivo alemán",
+    );
     if (!mask) return out;
     let forms = [present, past, perfect];
-    forms.forEach((f, j) =>
-      add(2, de, f, "er / sie / es · " + times[j], null, "form" + j),
-    );
+    for (let t = 0; t < 6; t++)
+      for (let p of [2, 0, 1, 3, 4, 5]) {
+        if (v.de === "stattfinden" && ![2, 5].includes(p)) continue;
+        let key = p === 2 && t < 3 ? "form" + t : "tense" + t + "-" + p;
+        let h =
+          persons[p] +
+          " · " +
+          tenses[t] +
+          (type.includes("M") ? " · uso sin otro verbo" : "") +
+          (de === "bestehen aus" ? " · solo el verbo" : "");
+        add(2, de, conjugate(v, t, p), h, null, key);
+        Object.assign(out.at(-1), { tense: t, person: p });
+      }
     add(
       3,
       mask.replace(/\[.*?\]/g, "___"),
       present,
       tr + " · Präsens · Escribe solo lo que falta, en orden.",
     );
-    let j = i % 3;
+    let j = verbs.indexOf(v) % 3;
     add(4, "er " + forms[j], times[j], "Identifica el tiempo", times);
     if (/[SN]/.test(type))
       add(
@@ -132,6 +204,16 @@ export function cards(list) {
         sentence.replace(" " + prep + " ", " ___ "),
         prep,
         tr + " · Escribe la preposición",
+      );
+    if (regime(v))
+      add(
+        11,
+        sentence,
+        regime(v),
+        prep
+          ? "¿Qué caso rige «" + prep + "» en esta frase?"
+          : "¿En qué caso está el complemento de «" + de + "»?",
+        ["acusativo", "dativo", "genitivo"],
       );
     for (let m of [7, 9]) {
       let key = m === 7 ? "tr" : "de",

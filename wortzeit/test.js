@@ -56,3 +56,48 @@ test("Cola diaria sin anticipar ni repetir lema si hay alternativas", () => {
   assert(!q.some((c) => c.id === "haben:1"));
   assert.equal(new Set(q.map((c) => c.v.id)).size, 10);
 });
+import { lessons, drills } from "./grammar.js";
+import { conjugate } from "./forms.js";
+test("Parámetros iniciales y continuidad de las formas anteriores", () => {
+  for (let v of verbs) {
+    assert.deepEqual(
+      [0, 1, 2].map((t) => conjugate(v, t, 2)),
+      [v.present, v.past, v.perfect],
+      v.id,
+    );
+    for (let t = 0; t < 6; t++)
+      for (let p = 0; p < 6; p++)
+        assert(!conjugate(v, t, p).includes("undefined"));
+  }
+  for (let [de, t, p, a] of [
+    ["sein", 1, 1, "warst"],
+    ["sich entscheiden", 3, 1, "hattest dich entschieden"],
+    ["abhängen", 0, 1, "hängst ab"],
+    ["sich vorbereiten", 5, 4, "werdet euch vorbereitet haben"],
+    ["fahren", 5, 3, "werden gefahren sein"],
+    ["werden", 1, 4, "wurdet"],
+  ])
+    assert.equal(
+      conjugate(
+        verbs.find((v) => v.de === de),
+        t,
+        p,
+      ),
+      a,
+    );
+});
+test("Gramática, niveles y mezcla B1.2", () => {
+  const full = [...deck, ...drills];
+  assert.equal(lessons.length, 23);
+  assert.equal(new Set(full.map((c) => c.id)).size, full.length);
+  assert.equal(full.length, 3556);
+  for (let c of drills) assert.equal(check(c.a, c), "");
+  let start = plan(
+    full.filter((c) => c.v.level === "B1.2" && c.m !== 8),
+    { states: {}, log: [] },
+    10,
+    t,
+  );
+  assert(start.some((c) => c.m === 10) && start.some((c) => c.m === 6));
+  assert.equal(start[0].q, "abhängen");
+});

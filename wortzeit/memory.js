@@ -13,6 +13,8 @@ export const norm = (x) =>
     .replace(/\s+/g, " ");
 export function check(input, c) {
   let x = norm(input);
+  if (c.lesson?.num === 18 && input.trim() === "lesen")
+    return "Mayúscula del sustantivo";
   if (!x) return "Sin respuesta";
   const simple = (s) =>
     s
@@ -27,6 +29,7 @@ export function check(input, c) {
   if (
     c.v.type.includes("S") &&
     [2, 3].includes(c.m) &&
+    (c.tense === undefined || c.tense < 2) &&
     !x.endsWith(c.v.present.split(" ").at(-1))
   )
     return "Forma o prefijo";
@@ -41,6 +44,8 @@ export function check(input, c) {
     "Comprensión",
     "Dictado",
     "Asociación",
+    "Gramática",
+    "Caso",
   ][c.m];
 }
 export function plan(pool, { states, log }, limit, now = new Date()) {
@@ -57,11 +62,25 @@ export function plan(pool, { states, log }, limit, now = new Date()) {
   let fresh = pool.filter((c) => !states[c.id]);
   // Rotate retrieval formats within a lemma and interleave verbs.
   let ids = [...new Set(fresh.map((c) => c.v.id))];
+  let order = new Map(ids.map((id, i) => [id, i]));
   let last = log.slice(-5).map((e) => e.id.split(":")[0]);
   let rank = (c) => {
-    let i = ids.indexOf(c.v.id);
+    let i = order.get(c.v.id);
+    let mode =
+      c.v.level === "B1.2" ? [0, 6, 3, 2, 1, 11, 2, 3, 1, 6][i % 10] : i % 4;
+    if (c.lesson)
+      return (
+        3.5 +
+        ids.filter((id) => /^g[0-9]+$/.test(id)).indexOf(c.v.id) * 5 +
+        (last.includes(c.v.id) ? 500 : 0)
+      );
     return (
-      (last.includes(c.v.id) ? 500 : 0) + i + ((c.m - (i % 4) + 10) % 10) * 0.6
+      (last.includes(c.v.id) ? 500 : 0) +
+      i +
+      ((c.m - mode + 12) % 12) * 0.6 +
+      (c.m === 2
+        ? ((c.person + (i % 6)) % 6) * 0.02 + ((c.tense + i) % 3) * 0.07
+        : 0)
     );
   };
   fresh.sort((a, b) => rank(a) - rank(b));

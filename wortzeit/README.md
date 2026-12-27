@@ -1,4 +1,4 @@
-# Wortzeit · 1.0.0
+# Wortzeit · 1.1.0
 
 [Abrir la aplicación](https://juancpa99.github.io/pastelitos/wortzeit/) · [Investigación, libro y requisitos](INVESTIGACION.md)
 
@@ -27,7 +27,19 @@ Antes de publicar, leer main y comparar cambios dentro de wortzeit. Mantener el 
 ## Pendientes
 
 - P1. Safari físico, instalación y aislamiento de datos, VoiceOver, teclado virtual y calidad de voz. Ampliar variantes válidas, desambiguar traducciones y revisar el banco con docente. El dictado ignora mayúsculas y puntuación final.
-- P1. Se conserva la evaluación de cada tarjeta, pero la sesión se recalcula al reabrir. Evitar escrituras simultáneas y añadir prueba de migración antes de la siguiente versión.
-- P2. Subir cobertura B1–C2, añadir seis personas y tiempos restantes, separar puntuación de práctica adelantada. Medir interferencias y calibración antes de entrenar pesos individuales.
+- P1. Se conserva la evaluación de cada tarjeta, pero la sesión se recalcula al reabrir. Evitar escrituras simultáneas y añadir prueba de migración antes de cada versión.
+- P2. Subir cobertura B1–C2, ampliar modos y revisar variantes, separar puntuación de práctica adelantada. Medir interferencias y calibración antes de entrenar pesos individuales.
 - P3. Estudiar sincronización opcional y exportación incremental. Ahora el registro completo se escribe en cada valoración y la importación acepta hasta 25 MB.
 
+
+## 1.1.0 · 27/12/2026
+
+El inicio ya es la primera tarjeta. Escribe y pulsa la flecha o Intro, comprueba la solución y valora el esfuerzo para guardar. Las filas de práctica libre inician un bloque directamente. Para ajustar el tipo, nivel y categoría elige Todos los ejercicios. La biblioteca permanece completa.
+
+- Nuevo curso con entrada en B1.2. Al abrir una base o importar una copia anterior se actualiza una vez la preferencia del curso a B1.2. Se conservan objetivo, tema, tarjetas, estados FSRS y respuestas. A partir de entonces se respeta el selector de nivel. Los repasos vencidos siguen teniendo prioridad, aunque procedan de otros niveles.
+- 79 entradas y 3556 tarjetas posibles, incluidas 2820 de conjugación y 50 de gramática. 905 tarjetas corresponden al itinerario B1.2. El volumen refleja combinaciones generadas, no 3556 frases distintas.
+- forms.js contiene formas personales y composición de seis tiempos del indicativo. En stattfinden solo se practica la tercera persona. Los modales se conjugan aislados. Los ejercicios de régimen piden distinguir el caso. Las tarjetas conservan la clave de las tres formas anteriores.
+- grammar.js reúne explicaciones propias de los 23 capítulos, con intervalos de páginas y tareas. La práctica libre por tema abre también las ampliaciones de ese tema. Los tramos son orientativos y no constituyen una certificación. No hay revisión docente independiente.
+- Nuevo diseño con DM Sans y Fraunces servidas localmente con licencia OFL. Respeta la preferencia de movimiento reducido. La caché 1.1.0 incluye fuentes, gramática y conjugador.
+- Seis pruebas Node. El recorrido Chromium incluye 12 modalidades, cambio de nivel, gramática, consulta de paradigmas, copia y uso sin conexión. Siguen pendientes Safari físico, VoiceOver y comprobación auditiva.
+- Migración local comprobada en Chromium desde 1.0.0 con una respuesta ya guardada y cambio de caché al cerrar y reabrir.

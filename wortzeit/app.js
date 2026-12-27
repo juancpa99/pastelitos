@@ -1,4 +1,68 @@
-import { verbs, tags, levels, modes, cards, times } from "./content.js";
+import { persons, tenses, conjugate } from "./forms.js";
+function table(v, t) {
+  return persons
+    .map((p, i) =>
+      v.de === "stattfinden" && ![2, 5].includes(i)
+        ? ""
+        : `<div class="pair"><span>${p}</span><strong lang="de">${conjugate(v, t, i)}</strong></div>`,
+    )
+    .join("");
+}
+function tensePanel(v) {
+  return `<label>Indicativo<select id="tense">${tenses.map((name, i) => `<option value="${i}">${name}</option>`).join("")}</select></label><div id="forms">${table(v, 0)}</div>${btn("forms", "Practicar este tiempo", "soft", v.id)}${v.de === "stattfinden" ? "<p>Se usa normalmente en tercera persona con un acontecimiento como sujeto.</p>" : ""}`;
+}
+import { lessons, drills, related } from "./grammar.js";
+function notes(v) {
+  if (!v.mask) return "";
+  let lines = [];
+  if (!v.prep && regime(v))
+    lines.push(
+      "En este uso, el complemento de " + v.de + " va en " + regime(v) + ".",
+    );
+  if (v.prep)
+    lines.push(
+      `<b>${v.de === "bestehen aus" ? "bestehen" : v.de} + ${v.prep} + ${v.cas}</b>. Fíjate en «${v.sentence
+        .split(" " + v.prep + " ")[1]
+        .replace(/\.$/, "")
+        .replace(
+          v.type.includes("S") ? " " + v.present.split(" ").at(-1) : "§",
+          "",
+        )}».`,
+    );
+  if (v.type.includes("S"))
+    lines.push(
+      `En la principal, «${v.present.split(" ").at(-1)}» se separa. Compara «${v.present}» con «${v.perfect}».`,
+    );
+  if (v.type.includes("N"))
+    lines.push(
+      "El prefijo permanece unido. El participio se forma sin añadir ge- al inicio.",
+    );
+  if (v.type.includes("F"))
+    lines.push(
+      "En esta acepción el pronombre cambia con la persona. En tercera persona se usa sich.",
+    );
+  if (v.de.endsWith("ieren"))
+    lines.push(
+      "La terminación -ieren excluye ge- en el participio de este verbo.",
+    );
+  if (v.type.includes("M"))
+    lines.push(
+      "Con otro verbo en perfecto se emplea el doble infinitivo, como en «hat arbeiten müssen».",
+    );
+  return `<details><summary>¿Por qué se usa así?</summary>${lines.map((t) => "<p>" + t + "</p>").join("")}<p lang="de">${v.present} → ${v.past} → ${v.perfect}</p>${related(
+    v,
+  )
+    .map((l) => `<p><b>${l.title} · pp. ${l.pages}</b><br>${l.rule}</p>`)
+    .join("")}</details>`;
+}
+function guide() {
+  show(
+    `<div class="narrow">${btn("back", "← Biblioteca", "link")}<h1>Gramática</h1><p>23 temas de <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto. Los ejercicios son originales. Los niveles son orientativos. Puedes consultar cualquier tema.</p>${btn("grammar", "Practicar " + (d.level || "todos los niveles") + " " + icon("arrow"), "primary", "all")}${lessons.map((l) => `<details><summary>${String(l.num).padStart(2, "0")}　${l.title}</summary><small>${l.level} · Espasa · pp. ${l.pages}</small><p>${l.rule}</p>${btn("grammar", "Practicar este tema", "soft", l.num)}</details>`).join("")}</div>`,
+    "biblioteca",
+  );
+}
+
+import { regime, verbs, tags, levels, modes, cards, times } from "./content.js";
 import { plan, check, norm, review, recall } from "./memory.js";
 import { read, save, validate } from "./data.js";
 const $ = (s) => document.querySelector(s),
@@ -50,7 +114,7 @@ let d,
 const levelopts = Object.fromEntries(levels.map((v) => [v, v]));
 const refresh = () => {
   all = [...d.custom, ...verbs];
-  deck = cards(all);
+  deck = [...cards(all), ...drills];
   document.documentElement.dataset.theme = d.theme;
 };
 const day = (x) => new Date(x).toLocaleDateString("sv-SE");
@@ -59,9 +123,12 @@ const pool = () =>
   deck.filter(
     (c) =>
       (!d.level || !c.v.level || c.v.level === d.level || d.states[c.id]) &&
-      c.m !== 8,
+      c.m !== 8 &&
+      (c.m !== 2 ||
+        d.states[c.id] ||
+        c.tense <= ({ A1: 0, A2: 2, B1: 2, "B1.2": 4 }[d.level] ?? 5)),
   );
-const daily = () => plan(pool(), d, Math.max(1, d.goal - today().length));
+
 const names = {
   hoy: "Hoy",
   biblioteca: "Biblioteca",
@@ -81,45 +148,90 @@ function show(html, tab = "hoy") {
     )
     .join("");
   main.innerHTML = html;
+  $("#quick").innerHTML = options(levelopts, d.level, "Todos");
+  $("#quick").disabled = !$(".hero");
+  $(".lang").hidden = !$(".hero");
+  $("#quick").onchange = async (e) => {
+    d.level = e.target.value;
+    await persist();
+    home();
+  };
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
+const flyer = `<svg class="fly" viewBox="0 0 310 120" aria-hidden="true">
+<path d="M0 94Q33 89 51 59C82 3 108 74 68 75S52 12 135 47Q157 56 185 50" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="6 6"/>
+<g class="bird"><path fill="#1a1b19" d="M167 4Q219 6 236 42Q254 21 270 42L294 48L267 54Q253 83 201 69L162 90L179 64L150 44L201 52Q176 35 167 4"/>
+<path d="M180 14Q217 32 224 54M193 25L203 23M204 34L215 32M215 44L224 42" stroke="#fff9df" stroke-width="2.5" fill="none"/>
+<circle cx="259" cy="43" r="3" fill="white"/>
+<g transform="rotate(16 260 65)" stroke="#191914" stroke-width="2.5" stroke-linejoin="round"><path fill="#ff683b" d="M237 60h56v39h-56z"/><path d="M237 99l27-23 29 23M237 60l28 22 28-22" fill="#ff8052"/></g></g></svg>`;
+function practiceList() {
+  return `<aside>${flyer}<h2>Práctica libre</h2>${btn("guide", icon("biblioteca") + "Gramática" + icon("arrow"), "row")}${[
+    ["cards", "Vocabulario", 1],
+    ["pen", "Conjugación", 2],
+    ["chat", "En contexto", 3],
+    ["audio", "Dictado", 8],
+  ]
+    .map(([i, title, k]) =>
+      btn("practice", icon(i) + title + icon("arrow"), "row", k),
+    )
+    .join(
+      "",
+    )}${btn("mix", "Todos los ejercicios " + icon("arrow"), "link")}</aside>`;
+}
 function home() {
-  let n = today().length,
-    q = daily(),
-    due = pool().filter(
-      (c) => new Date(d.states[c.id]?.due) <= new Date(),
-    ).length;
-  let count = n >= d.goal ? plan(pool(), d, 5).length : q.length;
+  let n = today().length;
+  queue = plan(pool(), d, n >= d.goal ? 5 : d.goal - n);
+  idx = score = 0;
+  answer = null;
+  let pending = queue.filter((c) => d.states[c.id]).length;
+  let sub = queue.length
+    ? pending + " de repaso · " + (queue.length - pending) + " nuevas"
+    : "Vuelve cuando tengas repasos";
   let date = new Date().toLocaleDateString("es-ES", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  show(`<div class="top"><div><small>${date}</small><h1>Tu alemán de hoy</h1></div><a class="pill" aria-label="Cambiar nivel" href="#ajustes">${d.level || "Todos"} ▾</a></div>
-<section class="hero"><div><small>Sesión diaria</small><h2>${n >= d.goal ? "¡Meta cumplida!" : count ? count + " tarjeta" + (count === 1 ? "" : "s") : "Todo al día"}</h2><p>${count ? Math.min(due, count) + " de repaso · " + Math.max(0, count - due) + " nuevas" : "Vuelve cuando tengas repasos"}</p>
-${count ? btn("start", (n >= d.goal ? "Practicar un poco más" : "Empezar sesión") + icon("arrow"), "primary") : btn("mix", "Práctica libre", "primary")}</div></section>
-<div class="goal panel"><div class="ring" style="--pct:${Math.min(100, (n * 100) / d.goal)}%"><b>${Math.min(100, Math.round((n * 100) / d.goal))}%</b></div><div><strong>Objetivo diario</strong><p>${n} de ${d.goal} respuestas</p></div><a href="#progreso">Ver progreso</a></div>
-<h2>Práctica libre</h2><div class="grid">${[
-    ["cards", "Vocabulario", "Traduce y escribe", 1],
-    ["pen", "Conjugación", "Practica tres tiempos", 2],
-    ["chat", "En contexto", "Completa frases", 3],
-    ["audio", "Dictado", "Escucha y escribe", 8],
-  ]
-    .map(([i, title, sub, k]) =>
-      btn(
-        "practice",
-        `<i>${icon(i)}</i><span>${title}<em>${sub}</em></span>${icon("arrow")}`,
-        "tile",
-        k,
-      ),
-    )
-    .join("")}</div>
-${btn("mix", "Ver todos los ejercicios " + icon("arrow"), "link")}</p>`);
+  show(`<div class="desk"><div class="hero"><small>${date}</small><div class="top"><h1>${n >= d.goal ? "¡Meta cumplida!" : queue.length ? "Sesión de hoy" : "Todo al día"}</h1><a class="goal" href="#progreso" aria-label="${n} de ${d.goal} respuestas. Ver progreso">${n}<span>/ ${d.goal}</span></a></div>
+${meter(n, d.goal)}<div class="sub">${sub}</div>
+${queue.length && n < d.goal ? sheet(queue[0]) : `<div class="end">${flyer}${queue.length ? btn("start", "Practicar " + queue.length + " más " + icon("arrow"), "primary") : btn("mix", "Elegir ejercicio", "primary")}</div>`}</div>${practiceList()}</div>`);
+  bindForm();
 }
+function meter(n, total) {
+  return `<div class="meter" role="progressbar" aria-label="Respuestas" aria-valuenow="${Math.min(n, total)}" aria-valuemin="0" aria-valuemax="${total}" style="--units:${Math.min(30, total)}"><div style="width:${Math.min(100, (n * 100) / total)}%"></div></div>`;
+}
+function sheet(c) {
+  choices = shuffle(c.options || []);
+  let size = c.q.length < 11 ? "short" : c.q.length < 20 ? "medium" : "long";
+  return `<section class="study"><div class="ribbon"><small>${modes[c.m]}</small>${[0, 2, 4, 5, 7].includes(c.m) ? btn("audio", icon("audio") + '<span class="sr">Escuchar en alemán</span>', "listen", c.q) : "<b>" + esc(c.v.level || "Personal") + "</b>"}</div>
+<div class="prompt"><h2 class="${size}" lang="${[0, 2, 3, 4, 5, 6, 7, 10, 11].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h2><p>${esc(c.h)}</p>${c.m === 8 ? audio(c.a) : ""}</div>
+<div id="response">${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><div class="entry"><input id="word" required maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}"><button aria-label="Comprobar" class="primary">${icon("arrow")}</button></div></form>`}
+<div class="tools">${!choices.length && c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}${btn("skip", "No lo sé", "link")}</div></div></section>`;
+}
+function bindForm() {
+  if ($("#write"))
+    $("#write").onsubmit = (e) => {
+      e.preventDefault();
+      if ($("#word").value.trim()) reveal($("#word").value);
+    };
+}
+function question() {
+  answer = null;
+  if (idx === queue.length)
+    return show(
+      `<section class="narrow end">${flyer}<small>Fin de sesión</small><h1>${score} de ${idx} aciertos</h1><p>Tus próximos repasos ya están programados.</p>${btn("home", "Volver al inicio", "primary")}<a href="#progreso">Ver progreso</a></section>`,
+    );
+  show(
+    `<div class="narrow focus"><div class="top"><b>${idx + 1} / ${queue.length}</b>${btn("home", "Salir ×", "link")}</div>${meter(idx, queue.length)}${sheet(queue[idx])}</div>`,
+  );
+  bindForm();
+}
+
 function library() {
   show(
     `<div class="top"><h1>Biblioteca</h1>${btn("new", "+ Añadir", "primary")}</div>
+${btn("guide", "Gramática · 23 temas " + icon("arrow"), "guide")}
 <input type="search" id="search" aria-label="Buscar en alemán o español" placeholder="Buscar en alemán o español" value="${esc(search)}">
 <div class="filters"><select id="level" aria-label="Nivel">${options(levelopts, level, "Todos los niveles")}</select><select id="cat" aria-label="Categoría">${options(tags, cat, "Categorías")}</select></div>
 <p class="muted">Niveles orientativos · <span id="results"></span></p><div id="list"></div>`,
@@ -166,16 +278,20 @@ function detail(v) {
     `<div class="narrow">${btn("back", "← Biblioteca", "link")}<div class="panel"><small>${v.level ? v.level + " · Práctica estimada" + (v.goetheA1 ? " · Lema en Goethe A1" : "") : "Personal"}</small><h1 lang="de">${esc(v.de)}</h1><p>${esc(v.es)}</p>${audio(v.de)}
 ${
   v.mask
-    ? `<p>${[...v.type].map((t) => tags[t]).join(" · ")}</p><h2>er / sie / es</h2>${[v.present, v.past, v.perfect].map((x, i) => `<p class="pair">${times[i]}<strong lang="de">${x}</strong></p>`).join("")}
+    ? `<p>${[...v.type].map((t) => tags[t]).join(" · ")}</p>${tensePanel(v)}
 ${v.type.includes("M") ? '<p>Sin otro infinitivo. Con otro verbo se usa el doble infinitivo en perfecto, como en <i lang="de">er hat gehen müssen</i>.</p>' : ""}
 ${v.de === "fahren" ? "<p>Con desplazamiento se usa sein. Con objeto directo también puede llevar haben.</p>" : ""}
-${info(v)}${audio(v.sentence)}`
+${info(v)}${audio(v.sentence)}${notes(v)}`
     : btn("edit", "Editar", "soft", v.id) +
       btn("delete", "Eliminar", "soft", v.id)
 }
 </div>${btn("only", "Practicar esta ficha", "primary wide", v.id)}</div>`,
     "biblioteca",
   );
+  if ($("#tense"))
+    $("#tense").onchange = (e) => {
+      $("#forms").innerHTML = table(v, +e.target.value);
+    };
 }
 function custom(v) {
   show(
@@ -216,24 +332,6 @@ function begin(list) {
   score = idx = 0;
   question();
 }
-function question() {
-  answer = null;
-  if (idx === queue.length)
-    return show(
-      `<section class="panel narrow"><small>Fin de sesión</small><h1>${score} de ${idx} aciertos</h1><p>Se han guardado tus respuestas y las próximas fechas de repaso.</p>${btn("home", "Volver al inicio", "primary")} <a href="#progreso">Ver progreso</a></section>`,
-    );
-  let c = queue[idx];
-  choices = shuffle(c.options || []);
-  show(`<div class="narrow"><div class="top"><b>${idx + 1} / ${queue.length}</b>${btn("home", "Salir ×", "link")}</div><progress aria-label="Tarjetas terminadas" value="${idx}" max="${queue.length}"></progress><section class="panel study"><small>${modes[c.m]}</small><h1 lang="${[0, 2, 3, 4, 5, 6, 7].includes(c.m) ? "de" : "es"}">${esc(c.q)}</h1><p>${esc(c.h)}</p>
-${c.m === 8 ? audio(c.a) : ""}
-<div id="response">${choices.length ? choices.map((s, i) => btn("choice", esc(s), "option", i)).join("") : `<form id="write"><input id="word" maxlength="300" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${c.m === 0 ? "es" : "de"}">${c.m !== 0 ? `<div class="keys">${[..."äöüß"].map((x) => btn("key", x, "", x)).join("")}</div>` : ""}<button class="primary wide">Comprobar</button></form>`}
-${btn("skip", "No lo sé", "link")}</div></section></div>`);
-  if ($("#write"))
-    $("#write").onsubmit = (e) => {
-      e.preventDefault();
-      if ($("#word").value.trim()) reveal($("#word").value);
-    };
-}
 function reveal(input) {
   if (answer) return;
   let c = queue[idx],
@@ -253,13 +351,15 @@ function reveal(input) {
     id: c.id,
     input,
     error,
-    q: c.m === 8 ? "Dictado" : c.q,
+    q: c.m === 8 ? "Dictado" : c.m === 2 ? c.q + " · " + c.h : c.q,
     answer: c.a,
   };
+  $(".study").classList.add(error ? "again" : "right");
   $("#response").innerHTML =
-    `<div role="status"><b>${error ? "Para repasar" : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${v.mask ? info(v) : ""}${audio(v.sentence || v.de)}</div>
-${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8].includes(c.m) ? btn("grade", "Mi variante también es correcta", "link", 3) : "") : `<p>¿Cuánto te ha costado?</p><div class="grades">${["Mucho", "Normal", "Poco"].map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
+    `<div role="status"><b>${error ? "Para repasar" : "¡Correcto!"}</b>${input && error ? `<p>Tu respuesta · ${esc(input)}</p>` : ""}<h2>${esc(c.a)}</h2>${other ? "<p>" + esc(other.de) + " · " + esc(other.es) + "</p>" : ""}${v.mask ? info(v) : ""}${c.lesson ? `<div class="example"><strong>${c.lesson.title}</strong><p>${c.lesson.rule}</p><small>Espasa · pp. ${c.lesson.pages}</small></div>${audio(c.q.includes("___") ? c.q.replace("___", c.a) : c.q)}` : audio(v.sentence || v.de) + notes(v)}</div>
+${error ? btn("grade", "Guardar fallo y seguir", "primary wide", 1) + (input && [0, 1, 7, 8].includes(c.m) ? btn("grade", "Aceptar mi variante", "link", 3) : "") : `<p>¿Cuánto te ha costado?</p><div class="grades">${["Mucho", "Normal", "Poco"].map((t, i) => btn("grade", t, "soft", i + 2)).join("")}</div>`}`;
   $("#response button[data-a=grade]").focus({ preventScroll: true });
+  $(".study").scrollIntoView({ block: "nearest" });
 }
 
 function progress() {
@@ -314,11 +414,11 @@ ${
 function settings() {
   show(
     `<div class="narrow"><h1>Ajustes</h1><form id="prefs" class="panel"><label>Respuestas al día<input id="goal" type="number" min="1" max="100" required value="${d.goal}"></label>
-<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
+<label>Nivel de las tarjetas nuevas<select id="lv">${options(levelopts, d.level, "Todos")}</select></label><p>B1.2 es una subdivisión didáctica. Los repasos pendientes y tus tarjetas personales se mantienen al cambiar de nivel.</p>
 <label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary">Guardar ajustes</button></form>
 <section class="panel"><h2>Copia de seguridad</h2><p>Tu progreso se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo, instalar la app o borrar datos.</p>
 ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<section class="panel"><h2>Wortzeit 1.0</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
+<section class="panel"><h2>Wortzeit 1.1</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
     "ajustes",
   );
   $("#prefs").onsubmit = async (e) => {
@@ -337,7 +437,10 @@ ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft
       if (file.size > 25000000) throw Error();
       data = validate(
         JSON.parse(await file.text()),
-        (custom) => new Set(cards([...custom, ...verbs]).map((c) => c.id)),
+        (custom) =>
+          new Set(
+            [...cards([...custom, ...verbs]), ...drills].map((c) => c.id),
+          ),
       );
     } catch {
       return notice("Copia no válida. Se conserva tu progreso.");
@@ -393,20 +496,53 @@ async function action(a, k) {
       else location.hash = "hoy";
       break;
     case "start":
-      begin(today().length >= d.goal ? plan(pool(), d, 5) : daily());
+      begin(
+        today().length >= d.goal
+          ? plan(pool(), d, 5)
+          : plan(pool(), d, d.goal - today().length),
+      );
+      break;
+    case "forms":
+      begin(
+        shuffle(
+          deck.filter(
+            (c) => c.v.id === k && c.m === 2 && c.tense === +$("#tense").value,
+          ),
+        ),
+      );
+      break;
+    case "guide":
+      guide();
+      break;
+    case "grammar":
+      begin(
+        k === "all"
+          ? shuffle(
+              drills.filter((c) => !d.level || c.v.level === d.level),
+            ).slice(0, 10)
+          : drills.filter((c) => c.lesson.num === +k),
+      );
       break;
     case "mix":
       mode = "";
       practice();
       break;
     case "practice":
-      mode = k;
-      practice();
+      {
+        let list = shuffle(
+          deck.filter((c) => c.m === +k && (!d.level || c.v.level === d.level)),
+        );
+        begin([...new Map(list.map((c) => [c.v.id, c])).values()].slice(0, 10));
+      }
+
       break;
     case "go": {
       mode = $("#mode").value;
       let lv = $("#lv").value,
         ct = $("#ct").value;
+      if (mode === "10") {
+        ct = "";
+      }
       if (ct === "U") lv = "";
       let list = shuffle(
         deck.filter(
@@ -433,7 +569,7 @@ async function action(a, k) {
       detail(v);
       break;
     case "only":
-      begin(shuffle(deck.filter((c) => c.v === v && c.m !== 8)));
+      begin(shuffle(deck.filter((c) => c.v === v && c.m !== 8)).slice(0, 10));
       break;
     case "audio":
       speak(k);
@@ -500,7 +636,7 @@ async function action(a, k) {
   }
 }
 document.addEventListener("visibilitychange", async () => {
-  if (!document.hidden && $(".hero")) {
+  if (!document.hidden && $(".hero") && !answer && !$("#word")?.value) {
     d = await read();
     refresh();
     home();
@@ -510,7 +646,9 @@ setInterval(() => {
   if (
     $(".hero") &&
     !document.hidden &&
-    !document.querySelector("button:focus,a:focus")
+    !answer &&
+    !$("#word")?.value &&
+    !document.querySelector("button:focus,a:focus,input:focus,select:focus")
   ) {
     let scroll = window.scrollY;
     home();
