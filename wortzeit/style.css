@@ -1658,3 +1658,14 @@ body:has(.study[inert]) {
 #voicePanel .soft {
   gap: 9px;
 }
+
+/* Keep the controls below the translucent iOS status-bar edge. */
+.ios-app body {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 32px);
+}
+#helloTitle {
+  margin: 12px 0 18px;
+}
+#helloName {
+  margin: 6px 0 18px;
+}

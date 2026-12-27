@@ -1,5 +1,38 @@
 const key = "wortzeit.reminder",
   stamp = "wortzeit.sent";
+const nameKey = "wortzeit.firstName",
+  greeted = "wortzeit.welcome";
+export const firstName = () => localStorage.getItem(nameKey) || "";
+export async function saveName(value) {
+  const name = value.trim().replace(/\s+/g, " ").slice(0, 30);
+  localStorage.setItem(nameKey, name);
+  // A separate local cache lets the worker read the name when the app is closed.
+  if ("caches" in window) {
+    const cache = await caches.open("local-wortzeit-notices");
+    await cache.put(
+      new URL("./name.local", import.meta.url),
+      new Response(name),
+    );
+  }
+}
+export async function welcome() {
+  if (!localStorage.getItem(key) || localStorage.getItem(greeted)) return false;
+  const sub = await subscription();
+  if (!sub || localStorage.getItem(greeted)) return false;
+  localStorage.setItem(greeted, "1");
+  try {
+    await post("test", sub);
+    return true;
+  } catch (e) {
+    localStorage.removeItem(greeted);
+    throw e;
+  }
+}
+export async function clearName() {
+  localStorage.removeItem(nameKey);
+  localStorage.removeItem(greeted);
+  if ("caches" in window) await caches.delete("local-wortzeit-notices");
+}
 const api = "https://wortzeit-push.vercel.app/api/notify";
 const applicationServerKey = Uint8Array.from(
   atob(
@@ -71,7 +104,7 @@ export function bindReminder(box, d) {
     status.textContent = message;
   };
   toggle.onclick = async () => {
-    toggle.disabled = true;
+    toggle.disabled = test.disabled = true;
     try {
       if (localStorage.getItem(key)) {
         await clearReminder();
@@ -102,11 +135,19 @@ export function bindReminder(box, d) {
       await post("enable", sub, done);
       localStorage.setItem(key, "1");
       if (done) localStorage.setItem(stamp, today);
-      inform("Aviso activado.");
+      try {
+        inform(
+          (await welcome())
+            ? "Aviso activado. Saludo enviado."
+            : "Aviso activado.",
+        );
+      } catch {
+        inform("Aviso activado. No se pudo enviar el saludo.");
+      }
     } catch {
       inform("No se pudo cambiar el aviso. Comprueba la conexión.");
     } finally {
-      toggle.disabled = false;
+      toggle.disabled = test.disabled = false;
       refresh();
     }
   };
@@ -114,6 +155,7 @@ export function bindReminder(box, d) {
     test.disabled = true;
     try {
       await post("test", await subscription());
+      localStorage.setItem(greeted, "1");
       inform("Prueba enviada.");
     } catch (e) {
       inform(

@@ -26,9 +26,9 @@ with sync_playwright() as w:
  p.reload();p.wait_for_selector('.hero')
  p.click('.heat');assert '2 de 2' in p.inner_text('dialog');p.click('dialog .primary')
  p.click('#menuToggle');p.click('[href="#ajustes"]');p.click('#reminder summary')
- p.click('#alarmToggle');p.wait_for_selector('#testNotice');p.click('#testNotice')
+ p.click('#alarmToggle');p.wait_for_selector('#testNotice');p.get_by_text('Aviso activado. Saludo enviado.').wait_for();p.click('#testNotice')
  p.get_by_text('Prueba enviada.').wait_for()
- assert [x['op'] for x in ops]==['enable','test']
+ assert [x['op'] for x in ops]==['enable','test','test']
  sw=ctx.service_workers[0]
  sw.evaluate("""async()=>{let job;self.registration.showNotification=async(title,x)=>{if(title!=="Wortzeit"||x.tag!=="wortzeit-test")throw Error("notification");self.called=true};const ev=new PushEvent("push",{data:"test"});ev.waitUntil=x=>job=x;self.dispatchEvent(ev);await job;if(!self.called)throw Error("no push")}""")
  print("SW payload OK (simulated display)")
@@ -43,7 +43,7 @@ with sync_playwright() as w:
  p.goto(url+'#reiniciar');p.click('dialog [value=no]')
  p.click('[data-a=reset]');assert '2 respuestas' in p.inner_text('dialog')
  p.click('dialog .primary');p.wait_for_selector('.hero')
- assert [x['op'] for x in ops]==['enable','test','done','disable']
+ assert [x['op'] for x in ops]==['enable','test','test','done','disable']
  p.reload();p.wait_for_selector('.hero')
  assert p.input_value('#quick')=='B1.2'
  assert '0 de 10' in p.locator('.goal').get_attribute('aria-label')

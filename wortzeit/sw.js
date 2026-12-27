@@ -1,4 +1,4 @@
-const version = "wortzeit-1.7.1";
+const version = "wortzeit-1.7.2";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -77,15 +77,37 @@ self.addEventListener("notificationclick", (e) => {
     })(),
   );
 });
-self.addEventListener("push", (e) => {
-  const test = e.data?.text() === "test";
-  e.waitUntil(
-    self.registration.showNotification("Wortzeit", {
-      body: test
-        ? "Aviso de prueba · Todo listo."
-        : "¿Una frase en alemán para mantener tu racha?",
-      tag: test ? "wortzeit-test" : "wortzeit-daily",
-      icon: new URL("icon.png", self.registration.scope).href,
-    }),
-  );
-});
+const jokes = (name) => [
+  `${name}, ¿te has olvidado de mí? Camilo se va a poner triste 🥺`,
+  `${name}, entre tú y yo… ¿qué le digo a Camilo si pregunta por el alemán? 👀`,
+  `Ich vermisse dich, ${name}. Y eso que solo te he pedido una frase.`,
+  `${name}, una tarjetita y aquí nadie le cuenta nada a Camilo 🤐`,
+  `${name}, ¿lo nuestro era solo hasta el B1.2? 💔`,
+  `Camilo me dijo que eras de palabra, ${name}. Me vale una en alemán.`,
+  `${name}, llevamos todo el día sin hablarnos. ¿Empezamos con un hallo? 🥲`,
+  `${name}, si me vas a dejar en visto, al menos dime cómo se dice en alemán.`,
+  `${name}, hoy me conformo con un verbo. Mañana ya negociamos.`,
+  `${name}, ¿qué tiene el sofá que no tenga yo? Aparte de a ti.`,
+];
+async function notify(test) {
+  let name = "";
+  try {
+    const cache = await caches.open("local-wortzeit-notices");
+    name = await (
+      await cache.match(new URL("name.local", self.registration.scope).href)
+    )?.text();
+  } catch {}
+  const body = test
+    ? "holaaa todo bien?? Bienvenido a Wortzeit"
+    : name
+      ? jokes(name)[Math.floor(Date.now() / 86400000) % jokes(name).length]
+      : "¿Una frase en alemán para mantener tu racha?";
+  await self.registration.showNotification("Wortzeit", {
+    body,
+    tag: test ? "wortzeit-test" : "wortzeit-daily",
+    icon: new URL("icon.png", self.registration.scope).href,
+  });
+}
+self.addEventListener("push", (e) =>
+  e.waitUntil(notify(e.data?.text() === "test")),
+);
