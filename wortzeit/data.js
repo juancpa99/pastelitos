@@ -2,7 +2,8 @@ export const initial = {
   version: 1,
   goal: 10,
   theme: "auto",
-  level: "A1",
+  level: "B1.2",
+  courseRevision: 2,
   states: {},
   log: [],
   custom: [],
@@ -23,7 +24,15 @@ async function run(write, value) {
     tx.onabort = () => fail(tx.error);
   });
 }
-export const read = async () => (await run(false)) || structuredClone(initial);
+export function migrate(x) {
+  if (x.courseRevision !== 2) {
+    x.level = "B1.2";
+    x.courseRevision = 2;
+  }
+  return x;
+}
+export const read = async () =>
+  migrate((await run(false)) || structuredClone(initial));
 export const save = (value) => run(true, value);
 export function validate(x, allowed) {
   let str = (s) => typeof s === "string" && s.length <= 500;
@@ -35,7 +44,7 @@ export function validate(x, allowed) {
     x.goal < 1 ||
     x.goal > 100 ||
     !["auto", "light", "dark"].includes(x.theme) ||
-    !["", "A1", "A2", "B1", "B2", "C1", "C2"].includes(x.level) ||
+    !["", "A1", "A2", "B1", "B1.2", "B2", "C1", "C2"].includes(x.level) ||
     !Array.isArray(x.custom) ||
     !x.custom.every(
       (v) =>
@@ -85,5 +94,5 @@ export function validate(x, allowed) {
     )
   )
     throw Error();
-  return x;
+  return migrate(x);
 }

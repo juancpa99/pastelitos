@@ -58,3 +58,21 @@ El [inventario Goethe A1](https://www.goethe.de/pro/relaunch/prf/de/A1_SD1_Wortl
 3. Ampliar personas y tiempos con revisión lingüística independiente. Priorizar contrastes dativo/acusativo y separabilidad en subordinadas antes de aumentar la gamificación.
 4. Validar con usuarios la carga y retención, incorporar grabaciones con licencia y evaluar sincronización voluntaria.
 
+
+## Aplicación de la revisión en 1.1.0
+
+El bloque anterior describe el piloto 1.0. El catálogo actual añade formas personales, rección y ejercicios por capítulo. B1.2 es el punto de entrada elegido por el usuario. No se atribuye al libro esa gradación. Se incluyen niveles de repaso y ampliación en la biblioteca, independientemente de la cola diaria.
+
+| Nivel orientativo | Entradas | Tarjetas posibles |
+|---|---:|---:|
+| A1 | 24 | 1046 |
+| A2 | 13 | 583 |
+| B1 | 7 | 326 |
+| B1.2 | 20 | 905 |
+| B2 | 6 | 279 |
+| C1 | 5 | 233 |
+| C2 | 4 | 184 |
+
+La cantidad de combinaciones de tiempo y persona aumenta la cobertura formal. Sigue haciendo falta diversidad contextual, especialmente en C1 y C2. No se extrapola la etiqueta léxica de un infinitivo a la dificultad oficial de cada pregunta. La práctica por tema es abierta. El generador diario filtra las formas nuevas por etapa y reserva Futur II para niveles posteriores a B1.2. Se conservan las tarjetas ya programadas.
+
+En el capítulo 14 se trabaja la elección del verbo funcional a partir de la colocación. En 15 y 16 se contrasta la posición con el cambio de sentido asociado a la separabilidad. En 20 y 21 se enlazan formas principales y familias vocálicas. En 22 y 23 se practica la elección de construcción y de verbo según el contexto. El mapa completo de reglas, ejercicios y páginas está en [grammar.js](grammar.js). Las explicaciones resumen puntos seleccionados. No son una transcripción ni una cobertura exhaustiva de todas las excepciones.

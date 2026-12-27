@@ -1,4 +1,4 @@
-const version = "wortzeit-1.0.0";
+const version = "wortzeit-1.1.0";
 self.oninstall = (e) =>
   e.waitUntil(
     caches
@@ -11,12 +11,15 @@ self.oninstall = (e) =>
             "app.js",
             "style.css",
             "content.js",
+            "grammar.js",
+            "forms.js",
             "memory.js",
             "data.js",
             "fsrs.js",
             "icon.png",
             "app.webmanifest",
-            "berlin.svg",
+            "sans.woff2",
+            "display.woff2",
           ].map((u) => new Request(u, { cache: "reload" })),
         ),
       ),
