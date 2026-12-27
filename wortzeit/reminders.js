@@ -101,11 +101,7 @@ async function enableReminder(d, inform) {
     inform("En iPhone, abre Wortzeit desde la pantalla de inicio.");
     return;
   }
-  if (
-    Notification.permission !== "granted" &&
-    (Notification.permission === "denied" ||
-      (await Notification.requestPermission()) !== "granted")
-  ) {
+  if ((await Notification.requestPermission()) !== "granted") {
     inform("Permite los avisos en tu dispositivo.");
     return;
   }
