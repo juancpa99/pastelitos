@@ -24,7 +24,7 @@ for width,height in [(320,568),(375,667),(390,844),(430,932),(768,1024),(1280,80
  assert not p.locator('nav').is_visible()
  if width==320:p.screenshot(path='/tmp/w320.png')
 p.set_viewport_size(dict(width=375,height=667))
-act('guide')
+tab('biblioteca');act('guide')
 p.fill('#findTopic','zuzumachen');p.locator('summary:visible').first.click()
 p.locator('.syntax:visible').first.scroll_into_view_if_needed()
 p.screenshot(path='/tmp/diagram.png')
@@ -43,5 +43,5 @@ tab('biblioteca');p.fill('#search','schaffen');assert p.locator('.line').count()
 p.locator('.line').last.click();assert 'schuf' in p.locator('main').text_content()
 p.get_by_text('Comparar con schaffen').click();act('one');act('skip');p.wait_for_selector('[data-a=grade]')
 assert 'geschafft' in p.inner_text('main') and 'geschaffen' in p.inner_text('main')
-tab('hoy');p.wait_for_selector('.hero');p.context.set_offline(True);p.reload();p.wait_for_selector('.hero');act('guide');assert p.locator('.nuance').count()==69
+tab('hoy');p.wait_for_selector('.hero');p.context.set_offline(True);p.reload();p.wait_for_selector('.hero');tab('biblioteca');act('guide');assert p.locator('.nuance').count()==69
 print('PASS diagrams, contrast, writing, hints, progress, offline')
