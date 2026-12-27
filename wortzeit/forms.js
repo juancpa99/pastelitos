@@ -125,7 +125,7 @@ export function conjugate(v, t, p) {
   const pp = v.perfect.split(" ").at(-1);
   switch (t) {
     case 0:
-      return finite[lemma][p] + refl + particle;
+      return (v.finite || finite[lemma])[p] + refl + particle;
     case 1:
       return past(v.past.split(" ")[0], p) + refl + particle;
     case 2:

@@ -23,7 +23,7 @@
   --blue: #3546cb;
   --light: #e4e6ff;
   color-scheme: light;
-  scroll-padding-bottom: 110px;
+  scroll-padding-bottom: 24px;
 }
 [data-theme="dark"] {
   --bg: #1e1f23;
@@ -67,7 +67,7 @@ summary {
   font: inherit;
   color: inherit;
   min-height: 44px;
-  scroll-margin-bottom: 70px;
+  scroll-margin-bottom: 14px;
 }
 button,
 a,
@@ -132,34 +132,62 @@ header .wrap {
 .brand img {
   border-radius: 50%;
 }
-nav {
+#menuToggle {
+  width: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+#menuToggle[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+header .wrap {
+  gap: 6px;
+}
+header .lang {
+  margin-left: auto;
+}
+.brand {
+  margin-right: auto;
+}
+#sections {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  gap: 30px;
-}
-nav a {
-  font-size: 15px;
-  color: var(--muted);
-  position: relative;
-}
-nav a svg {
-  display: none;
-}
-nav [aria-current] {
-  color: var(--ink);
-  font-weight: 800;
-}
-nav [aria-current]:after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 0;
+  top: calc(100% + 6px);
   right: 0;
-  height: 4px;
-  background: #ff6739;
-  transform: rotate(-3deg);
-  border-radius: 50%;
+  z-index: 20;
+  display: grid;
+  gap: 0;
+  min-width: 212px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 6px;
+  max-height: 70dvh;
+  overflow: auto;
+}
+#sections a {
+  justify-content: start;
+  padding: 0 16px;
+  min-height: 50px;
+  border-radius: 10px;
+}
+#sections a[aria-current],
+#sections a:hover {
+  background: #ffdf72;
+  color: #171712;
+}
+#sections a:focus-visible {
+  outline-offset: -3px;
+}
+@media (max-width: 355px) {
+  header .lang {
+    font-size: 0 !important;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
 }
 .lang {
   margin: 0;
@@ -590,7 +618,7 @@ summary {
 }
 #notice:not(:empty) {
   position: fixed;
-  bottom: 110px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--ink);
@@ -657,37 +685,7 @@ summary {
     height: 32px;
   }
   main.wrap {
-    padding: 24px 0 calc(110px + env(safe-area-inset-bottom));
-  }
-  nav {
-    position: fixed;
-    z-index: 5;
-    bottom: 0;
-    left: 0;
-    transform: none;
-    width: 100%;
-    background: var(--bg);
-    border-top: 1px solid var(--rule);
-    gap: 0;
-    justify-content: space-around;
-    padding: 5px 0 calc(5px + env(safe-area-inset-bottom));
-  }
-  nav a {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 12px;
-    min-height: 57px;
-  }
-  nav a svg {
-    display: block;
-  }
-  nav [aria-current] {
-    color: var(--blue);
-  }
-  nav [aria-current]:after {
-    display: none;
+    padding: 24px 0 calc(28px + env(safe-area-inset-bottom));
   }
   .desk {
     display: block;
@@ -908,9 +906,7 @@ mark {
   .study .option {
     min-height: 54px;
   }
-  body:has(#word:focus) nav {
-    display: none;
-  }
+
   body:has(#word:focus) .study {
     scroll-margin-bottom: 0;
   }
@@ -994,4 +990,116 @@ mark {
   main.wrap {
     padding-top: 9px;
   }
+}
+.nuance {
+  border-top: 1px dashed var(--rule);
+  padding: 16px 0 8px;
+}
+.nuance h3 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.nuance p,
+.guidebook details p,
+.example p {
+  line-height: 1.55;
+}
+.nuance h3 + p {
+  margin: 8px 0;
+}
+.nuance .sample {
+  margin-bottom: 3px;
+}
+.nuance .link,
+.coach .link {
+  min-height: 44px;
+}
+.entry textarea {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  display: block;
+  padding: 9px 0;
+  font:
+    500 18px/1.35 DM,
+    sans-serif;
+  background: transparent;
+  color: #191a18;
+  border: 0;
+  outline: 0;
+}
+.entry:has(textarea) {
+  align-items: flex-end;
+}
+.entry textarea::placeholder {
+  color: #63605c;
+}
+.coach {
+  margin: 30px 0;
+  border-block: 1px solid var(--ink);
+  padding: 22px 0;
+}
+.coach h2 {
+  margin-top: 0;
+}
+.end .soft {
+  margin-bottom: 14px;
+}
+.study .example {
+  text-align: left;
+}
+.study .example p {
+  font-size: 16px;
+}
+.syntax {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 18px;
+}
+.syntax div {
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  border-radius: 9px;
+  padding: 10px 11px;
+  background: var(--light);
+  color: var(--ink);
+}
+.syntax div:nth-child(even) {
+  color: #191a18;
+  background: #ffdf72;
+}
+.syntax b {
+  font:
+    italic 560 21px/1.1 Fraunces,
+    serif;
+}
+.syntax span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.guidebook .nuance .link + .link {
+  margin-left: 14px;
+}
+#clue {
+  font-size: 15px;
+  line-height: 1.55;
+  border-top: 1px dashed;
+  padding: 8px 0;
+  margin-top: 8px;
+}
+#clue summary {
+  font-size: 15px;
+}
+.retention {
+  display: flex;
+  height: 9px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--rule);
+}
+.retention span {
+  background: var(--blue);
 }

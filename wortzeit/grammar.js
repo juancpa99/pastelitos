@@ -102,3 +102,53 @@ for (const [id, q, h, a] of [
     lesson: l,
   });
 }
+
+import { contrasts } from "./contrasts.js";
+for (const lesson of lessons) {
+  lesson.more = contrasts.filter((x) => x.num === lesson.num);
+  for (const x of lesson.more)
+    drills.push({
+      id: "rule:" + x.id,
+      v: { id: "g" + lesson.num, type: "G", level: x.level },
+      m: 10,
+      q: x.q,
+      h: x.h,
+      a: x.a,
+      lesson: x,
+    });
+}
+
+// Reading order is also the order in which the units appear on narrow screens.
+const maps = `
+Morgen|Tiempo|rufe|Verbo conjugado|ich dich|Sujeto y objeto|an.|Partícula
+Sie|Sujeto|hat|Auxiliar|den Termin|Objeto|vergessen.|Participio
+Wir|Sujeto|dürfen|Forma personal|gehen.|Infinitivo
+Er versucht,|Principal|aufzustehen.|auf + zu + stehen
+das|Artículo|schlafende|schlaf + end + e|Kind|Sustantivo
+Der Zug|Sujeto|war|Auxiliar en pasado|schon|Ya|abgefahren.|Participio
+Ruf|Imperativo|mich|Objeto|an!|Partícula
+Ich|Sujeto|würde|Hipótesis|gern|Preferencia|mitfahren.|Infinitivo
+Die Tür|Sujeto|ist|Auxiliar|repariert|Participio|worden.|Pasiva en perfecto
+Wir|Sujeto|warten|Verbo|auf|Preposición|den Bus.|Acusativo
+Du|Sujeto|musst nicht|Sin obligación|kommen.|Acción
+Ich|Sujeto|lasse|Encargo|mein Rad|Objeto|reparieren.|Acción
+Ich|Sujeto|wasche|Acción|mir|Dativo|die Hände.|Acusativo
+Wir|Sujeto|treffen|Verbo de apoyo|eine Entscheidung.|Decisión
+Der Zug|Sujeto|kommt|Verbo|heute|Tiempo|an.|Partícula
+umgefahren|Derribado|umfahren|Rodeado
+schreiben|Escribir|beschreiben|Describir|abschreiben|Copiar
+lesen|Verbo|das Lesen|Actividad|die Lesung|Lectura pública
+fahren|Infinitivo|fährt|Presente|fuhr|Pasado|ist gefahren|Perfecto
+denken|Infinitivo|dachte|Pasado|gedacht|Participio
+tragen|Vocal a|trug|Vocal u|getragen|Vocal a
+Ich bitte|Petición|dich,|Quién lo hará|das Licht|Objeto|auszuschalten.|Infinitivo con zu
+knarren|Madera|klirren|Cristal|quietschen|Frenos
+`
+  .trim()
+  .split("\n");
+for (const [i, row] of maps.entries()) {
+  const parts = row.split("|");
+  lessons[i].map = parts.flatMap((word, j) =>
+    j % 2 ? [] : [[word, parts[j + 1]]],
+  );
+}
