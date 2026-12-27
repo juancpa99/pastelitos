@@ -1,3 +1,4 @@
+import { clean, pageOf, mistakes } from "./browse.js";
 import { additional, pairs } from "./pairs.js";
 import { learning, sentenceHint, delayed } from "./memory.js";
 import { persons, tenses, conjugate } from "./forms.js";
@@ -57,6 +58,15 @@ function notes(v) {
     .map((l) => `<p><b>${l.title}</b><br>${l.rule}</p>`)
     .join("")}</details>`;
 }
+const chapters = [
+  "La oración y el verbo",
+  "Infinitivo, participios y tiempos",
+  "Imperativo, hipótesis y pasiva",
+  "Casos, modales y reflexivos",
+  "Prefijos y familias",
+  "Conjugación y usos especiales",
+];
+const starts = [1, 4, 7, 10, 15, 19];
 function guide() {
   show(
     `<div class="narrow guidebook">${btn("back", "← Biblioteca", "link")}<h1>Gramática</h1>
@@ -68,14 +78,14 @@ ${lessons
   .map(
     (
       l,
-    ) => `<details><summary><span>${String(l.num).padStart(2, "0")}</span>${l.title}</summary>
+    ) => `${starts.includes(l.num) ? (l.num === 1 ? "" : "</div></section>") + '<section class="chapter"><button class="chapterTitle" aria-expanded="false">' + chapters[starts.indexOf(l.num)] + "</button><div hidden>" : ""}<details name="topics"><summary><span>${String(l.num).padStart(2, "0")}</span>${l.title}</summary>
 <p>${l.rule}</p>
 <div class="syntax">${l.map.map(([word, label]) => `<div><b lang="de">${word}</b><span>${label}</span></div>`).join("")}</div>
 ${l.tasks.map(([q, h, a]) => `<div class="sample"><span lang="de">${q.includes("___") ? q.replace("___", "<mark>" + a + "</mark>") : q}</span><em>${q.includes("___") ? h : a}</em></div>`).join("")}
 ${l.more.map((x) => `<section class="nuance"><h3>${x.title}</h3><p>${x.rule}</p><div class="sample"><span lang="de">${x.q.replace("___", "<mark>" + x.a + "</mark>")}</span><em>${x.es}</em></div>${btn("one", "Practicar esta regla " + icon("arrow"), "link", "rule:" + x.id)}${btn("one", "Escribir la frase", "link", "text:" + x.id)}</section>`).join("")}
 ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</details>`,
   )
-  .join("")}</div>`,
+  .join("")}</div></section></div>`,
     "biblioteca",
   );
   const clean = (s) =>
@@ -84,7 +94,20 @@ ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</detail
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .trim();
-  const nodes = [...main.querySelectorAll(".guidebook > details")];
+  const nodes = [...main.querySelectorAll(".guidebook details")];
+  const headings = [...main.querySelectorAll(".chapterTitle")];
+  function expand(head, open) {
+    head.setAttribute("aria-expanded", String(open));
+    head.nextElementSibling.hidden = !open;
+  }
+  headings.forEach(
+    (head) =>
+      (head.onclick = () => {
+        const open = head.nextElementSibling.hidden;
+        for (const h of headings) expand(h, h === head ? open : false);
+        head.scrollIntoView({ block: "nearest" });
+      }),
+  );
   $("#findTopic").oninput = (e) => {
     const q = clean(e.target.value);
     nodes.forEach((el) => {
@@ -95,6 +118,13 @@ ${btn("grammar", "Practicar este tema " + icon("arrow"), "soft", l.num)}</detail
         section.hidden =
           !!q && filtered.length > 0 && !filtered.includes(section);
     });
+    for (const head of headings) {
+      const visible = head.nextElementSibling.querySelector(
+        "details:not([hidden])",
+      );
+      head.parentElement.hidden = !visible;
+      expand(head, !!q && !!visible);
+    }
     const count = nodes.filter((el) => !el.hidden).length;
     $("#topicCount").textContent = q
       ? count === 1
@@ -146,7 +176,18 @@ import {
   review,
   recall,
 } from "./memory.js";
-import { read, save, validate } from "./data.js";
+const demoMode = new URLSearchParams(location.search).get("demo") === "90";
+const { read, save, validate } = await import(
+  demoMode ? "./demo.js" : "./data.js"
+);
+if (demoMode) {
+  document
+    .querySelector("header")
+    .insertAdjacentHTML(
+      "beforebegin",
+      '<div class="demo"><b>Simulación · 90 días</b><a href="./">Salir de la demo ×</a></div>',
+    );
+}
 const $ = (s) => document.querySelector(s),
   main = $("main");
 const esc = (s) =>
@@ -370,48 +411,116 @@ function question() {
   bindForm();
 }
 
+let shelf = "",
+  bookPage = 0,
+  lastVerb = "";
+function pager(part, move) {
+  if (part.count <= 1) return "";
+  return `<div class="pager"><button data-move="${move}" data-delta="-1" ${part.page ? "" : "disabled"}>← Anterior</button><span aria-live="polite">${part.page + 1} / ${part.count}</span><button data-move="${move}" data-delta="1" ${part.page + 1 < part.count ? "" : "disabled"}>Siguiente →</button></div>`;
+}
 function library() {
   show(
-    `<div class="top"><h1>Biblioteca</h1>${btn("new", "+ Añadir", "primary")}</div>
-${btn("guide", "Gramática · 23 temas " + icon("arrow"), "guide")}
-<input type="search" id="search" aria-label="Buscar en alemán o español" placeholder="Buscar en alemán o español" value="${esc(search)}">
-<div class="filters"><select id="level" aria-label="Nivel">${options(levelopts, level, "Todos los niveles")}</select><select id="cat" aria-label="Categoría">${options(tags, cat, "Categorías")}</select></div>
-<p class="muted">Niveles orientativos · <span id="results"></span></p><div id="list"></div>`,
+    `<div class="narrow collection"><div class="top"><h1>Biblioteca</h1>${btn("new", "+ Añadir", "primary")}</div>
+  ${btn("guide", icon("biblioteca") + "Gramática · 23 temas " + icon("arrow"), "row")}
+  <input type="search" id="search" aria-label="Buscar en alemán o español" placeholder="Buscar en alemán o español" value="${esc(search)}">
+  <div class="filters"><select id="level" aria-label="Nivel">${options(levelopts, level, "Todos los niveles")}</select><select id="cat" aria-label="Categoría">${options(tags, cat, "Categorías")}</select></div>
+  <div class="top"><p id="results" class="muted" aria-live="polite"></p><button class="link" id="clearSearch">Limpiar</button></div><div id="list"></div></div>`,
     "biblioteca",
   );
+  const reset = () => {
+    bookPage = 0;
+    shelf = "";
+    listing();
+  };
   $("#search").oninput = (e) => {
     search = e.target.value;
-    listing();
+    reset();
   };
   $("#level").onchange = (e) => {
     level = e.target.value;
-    listing();
+    if (level && cat === "U") cat = $("#cat").value = "";
+    reset();
   };
   $("#cat").onchange = (e) => {
     cat = e.target.value;
-    listing();
+    if (cat === "U") level = $("#level").value = "";
+    reset();
+  };
+  $("#clearSearch").onclick = () => {
+    level = search = cat = "";
+    shelf = "";
+    bookPage = 0;
+    library();
   };
   listing();
 }
 function listing() {
-  let list = all.filter(
+  const target = $("#list"),
+    query = clean(search);
+  const list = all.filter(
     (v) =>
-      (!level || v.level === level) &&
+      (!level || level === v.level) &&
       v.type.includes(cat) &&
-      norm(v.de + " " + v.es).includes(norm(search)),
+      clean(v.de + " " + v.es).includes(query),
   );
-  $("#results").textContent = list.length + " fichas";
-  $("#list").innerHTML =
-    list
-      .map((v) =>
-        btn(
-          "detail",
-          `<span class="badge">${v.level || "Tú"}</span><span lang="de">${esc(v.de)}</span><em>${esc(v.es)}</em>${icon("arrow")}`,
-          "line",
-          v.id,
-        ),
-      )
-      .join("") || "Prueba con otros filtros.";
+  const flat = !!query || !!level || cat === "U";
+  const label = (n) => (n === 1 ? "1 ficha" : n + " fichas");
+  $("#results").textContent = label(list.length);
+  $("#clearSearch").hidden = !(level || search || cat);
+  function rows(data) {
+    const part = pageOf(data, bookPage);
+    bookPage = part.page;
+    return (
+      part.items
+        .map((v) =>
+          btn(
+            "detail",
+            `<span class="badge">${v.level || "Tú"}</span><span lang="de">${esc(v.de)}</span><em>${esc(v.es)}</em>${icon("arrow")}`,
+            "line",
+            v.id,
+          ),
+        )
+        .join("") + pager(part, "library")
+    );
+  }
+  const order = [...new Set([d.level, "U", ...levels].filter(Boolean))];
+  target.innerHTML = !list.length
+    ? "<p>Prueba con otros filtros.</p>"
+    : flat
+      ? rows(list)
+      : order
+          .map((l) => {
+            const group = list.filter((v) => (v.level || "U") === l);
+            return !group.length
+              ? ""
+              : `<details class="shelf" data-level="${l}" ${shelf === l ? "open" : ""}><summary>${l === "U" ? "Mis tarjetas" : l}${l === d.level ? " <span class='current'>Tu nivel</span>" : ""}<span class="qty">${label(group.length)}</span></summary>${shelf === l ? rows(group) : ""}</details>`;
+          })
+          .join("");
+  for (const el of target.querySelectorAll("summary"))
+    el.onclick = (e) => {
+      e.preventDefault();
+      const l = el.parentElement.dataset.level;
+      shelf = shelf === l ? "" : l;
+      bookPage = 0;
+      listing();
+      const summary = target.querySelector('[data-level="' + l + '"] summary');
+      summary.focus({ preventScroll: true });
+      summary.scrollIntoView({ block: "nearest" });
+    };
+  target.onclick = (e) => {
+    const b = e.target.closest("[data-move]");
+    if (!b) return;
+    bookPage += Number(b.dataset.delta);
+    listing();
+    topOfList(target);
+  };
+}
+function topOfList(target) {
+  const first = target.querySelector(".line,.issue summary,.event");
+  if (first) {
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({ block: "start" });
+  }
 }
 const info = (v) =>
   `<div class="example"><strong lang="de">${esc(v.sentence)}</strong><p>${esc(v.tr)}</p>${v.prep ? `<b>${v.prep} + ${v.cas}</b>` : ""}</div>`;
@@ -462,6 +571,8 @@ function custom(v) {
     else
       d.custom.unshift({ de, es, type: "U", id: "u-" + crypto.randomUUID() });
     await persist();
+    shelf = "";
+    bookPage = 0;
     cat = "U";
     level = search = "";
     library();
@@ -541,13 +652,122 @@ function coaching() {
       )
     : [];
   return `<section class="coach"><h2>Tu siguiente paso</h2>
- <p>${stats.slots ? "De cada 10 tarjetas nuevas, unas <b>" + stats.slots + "</b> recuperan niveles anteriores. " + (stats.n < 10 ? "La mezcla se ajustará tras 10 respuestas." : "Se ha ajustado según tus últimas " + stats.n + " respuestas.") : "Estás practicando " + (d.level || "todos los niveles") + "."}</p>
- <p><b>${stats.consolidated}</b> tarjetas en repaso con un intervalo de al menos una semana.</p>
- ${reviewable.length ? btn("due", "Repasar ahora · " + reviewable.length, "primary") : ""}
+ <details><summary>Cómo se reparte la sesión</summary><p>${stats.slots ? "De cada 10 tarjetas nuevas, unas <b>" + stats.slots + "</b> recuperan niveles anteriores. " + (stats.n < 10 ? "La mezcla se ajustará tras 10 respuestas." : "Se ha ajustado según tus últimas " + stats.n + " respuestas.") : "Estás practicando " + (d.level || "todos los niveles") + "."}</p>
+ <p><b>${stats.consolidated}</b> tarjetas en repaso con un intervalo de al menos una semana.</p></details>
+ ${reviewable.length ? btn("due", "Repasar " + Math.min(10, reviewable.length) + " de " + reviewable.length, "primary") : ""}
  ${common.length ? `<p>El ejercicio con más fallos recientes es <b>${modes[hard[0]]}</b> (${hard[1]}).</p>${btn("weak", "Reforzar este ejercicio " + icon("arrow"), "link", hard[0])}` : ""}
  </section>`;
 }
+function historyView() {
+  const groups = mistakes(d.log, deck);
+  let state = groups.some((g) => g.pending) ? "pending" : "all",
+    pg = 0;
+  const counts = {
+    pending: groups.filter((g) => g.pending).length,
+    solved: groups.filter((g) => !g.pending).length,
+    all: groups.length,
+  };
+  const kinds = Object.fromEntries(
+    [
+      ...new Set(groups.map((g) => g.card?.m).filter((k) => k !== undefined)),
+    ].map((k) => [k, modes[k]]),
+  );
+  show(
+    `<div class="narrow collection">${btn("toProgress", "← Progreso", "link")}<h1>Errores</h1>
+ <input id="findError" type="search" aria-label="Buscar en errores" placeholder="Buscar pregunta o respuesta">
+ <div class="filters"><select id="errorStatus" aria-label="Estado">${options({ pending: "Pendientes", solved: "Corregidas", all: "Todas" }, state, "").replace('<option value=""></option>', "")}</select>
+ <select id="errorMode" aria-label="Ejercicio">${options(kinds, "", "Ejercicios")}</select></div>
+ <div class="top"><p class="muted" id="errorCount" aria-live="polite"></p><button id="reviewErrors" class="link"></button></div>
+ <div id="issues"></div></div>`,
+    "progreso",
+  );
+  const area = $("#issues");
+  const stamp = (e) =>
+    new Date(e.time).toLocaleString("es-ES", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  function render() {
+    const q = clean($("#findError").value),
+      m = $("#errorMode").value;
+    const matches = groups.filter(
+      (g) =>
+        (state === "all" || g.pending === (state === "pending")) &&
+        (m === "" || g.card?.m === Number(m)) &&
+        g.search.includes(q),
+    );
+    const part = pageOf(matches, pg);
+    pg = part.page;
+    $("#errorCount").textContent =
+      matches.length + " de " + counts[state] + " tarjetas";
+    const practice = matches
+      .map((g) => g.card)
+      .filter(Boolean)
+      .slice(0, 10);
+    const review = $("#reviewErrors");
+    review.hidden = !practice.length;
+    review.textContent = "Practicar " + practice.length + " →";
+    review.onclick = () => begin(practice);
+    area.innerHTML =
+      part.items
+        .map(
+          (g, i) =>
+            `<details class="issue" name="issues"><summary><span><b>${esc(g.last.q)}</b><em>${g.pending ? "Pendiente" : "Corregida"} · ${g.events.length === 1 ? "1 fallo" : g.events.length + " fallos"} · ${stamp(g.last)}</em></span></summary><div class="events"></div></details>`,
+        )
+        .join("") + pager(part, "issues") ||
+      "<p>No hay errores con estos filtros.</p>";
+    area.querySelectorAll(".issue").forEach((el, i) => {
+      const g = part.items[i],
+        box = el.querySelector(".events");
+      function events(page) {
+        const sub = pageOf(g.events, page, 3);
+        box.innerHTML =
+          sub.items
+            .map(
+              (e) =>
+                `<div class="event" tabindex="-1"><small>${esc(e.error)} · ${stamp(e)}</small><p>Tu respuesta · <del>${esc(e.input || "Sin respuesta")}</del></p><p>Solución · <b>${esc(e.answer)}</b></p></div>`,
+            )
+            .join("") +
+          pager(sub, "events") +
+          (g.card ? btn("one", "Practicar esta tarjeta", "soft", g.id) : "");
+        box.onclick = (e) => {
+          const b = e.target.closest('[data-move="events"]');
+          if (b) {
+            events(sub.page + Number(b.dataset.delta));
+            topOfList(box);
+          }
+        };
+      }
+      el.ontoggle = () => {
+        if (el.open) {
+          for (const other of area.querySelectorAll("details[open]"))
+            if (other !== el) other.open = false;
+          events(0);
+        }
+      };
+    });
+  }
+  area.onclick = (e) => {
+    const b = e.target.closest('[data-move="issues"]');
+    if (b) {
+      pg += Number(b.dataset.delta);
+      render();
+      topOfList(area);
+    }
+  };
+  $("#findError").oninput =
+    $("#errorStatus").onchange =
+    $("#errorMode").onchange =
+      () => {
+        state = $("#errorStatus").value;
+        pg = 0;
+        render();
+      };
+  render();
+}
+
 function progress() {
+  const pending = mistakes(d.log, deck).filter((g) => g.pending).length;
   let l = d.log,
     fail = l.filter((e) => e.error),
     states = Object.values(d.states),
@@ -555,7 +775,7 @@ function progress() {
   let ret = states.filter((s) => s.state === 2);
   let next = states.map((s) => +new Date(s.due)).sort((a, b) => a - b)[0];
   show(
-    `<h1>Tu progreso</h1><div class="grid">${[
+    `<div class="narrow progress"><h1>Tu progreso</h1><div class="grid">${[
       ["Respuestas", l.length],
       [
         "Aciertos · últimas 30",
@@ -580,19 +800,11 @@ function progress() {
           `<div class="panel"><small>${label}</small><h2>${n}</h2></div>`,
       )
       .join("")}</div>
-<p class="muted">FSRS estima el recuerdo de las tarjetas en fase de repaso. No incluye las que aún estás aprendiendo.</p>
-<p>${next ? "Próximo repaso · " + (next <= Date.now() ? "Disponible ahora" : new Date(next).toLocaleString("es-ES")) : "Empieza una sesión para programar tus repasos."}</p>
-${coaching()}${consolidation()}<h2>Historial de errores (${fail.length})</h2>${fail.length ? btn("retry", "Practicar fallos pendientes", "soft") : ""}
-${
-  fail
-    .slice()
-    .reverse()
-    .map(
-      (e) =>
-        `<div class="panel"><small>${esc(e.error)} · ${new Date(e.time).toLocaleString("es-ES")}</small><p>${esc(e.q)}</p><del>${esc(e.input || "Sin respuesta")}</del> → <strong>${esc(e.answer)}</strong></div>`,
-    )
-    .join("") || "<p>Aún no hay errores.</p>"
-}`,
+<div class="reviewNow"><div><h2>Errores</h2><p>${pending === 1 ? "1 tarjeta pendiente" : pending + " tarjetas pendientes"}</p></div>${pending ? btn("retry", "Practicar " + Math.min(pending, 10), "primary") : ""}</div>
+${fail.length ? btn("history", "Historial de errores (" + fail.length + ") " + icon("arrow"), "row") : "<p>Aún no hay errores.</p>"}
+${coaching()}
+${consolidation()}
+<details><summary>Planificación y memoria</summary><p>FSRS estima el recuerdo de las tarjetas en fase de repaso. No incluye las que aún estás aprendiendo.</p><p>${next ? "Próximo repaso · " + (next <= Date.now() ? "Disponible ahora" : new Date(next).toLocaleString("es-ES")) : "Empieza una sesión para programar tus repasos."}</p></details></div>`,
     "progreso",
   );
 }
@@ -603,7 +815,7 @@ function settings() {
 <label>Apariencia<select id="theme">${options({ light: "Claro", dark: "Oscuro" }, d.theme, "Sistema")}</select></label><button class="primary">Guardar ajustes</button></form>
 <section class="panel"><h2>Copia de seguridad</h2><p>Tu progreso se guarda en este navegador. Exporta una copia antes de cambiar de dispositivo, instalar la app o borrar datos.</p>
 ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft")}<input hidden type="file" id="file" accept=".json,application/json"></section>
-<section class="panel"><h2>Wortzeit 1.3</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
+<section class="panel"><h2>Wortzeit 1.4</h2><p>En Safari, abre Compartir y elige Añadir a pantalla de inicio. Abre la app con conexión la primera vez. Para actualizar, cierra las ventanas de la app y vuelve a abrirla con conexión.</p><p>El audio usa la voz alemana del sistema. Algunas voces necesitan conexión y pueden enviar el texto a su proveedor.</p><p>Gramática basada en <cite>Verbos alemanes</cite> de José Manuel Pineda Benedicto, Espasa. Frases originales. El nivel de práctica es orientativo. La marca Goethe A1 indica que el infinitivo aparece en su lista de vocabulario.</p></section></div>`,
     "ajustes",
   );
   $("#prefs").onsubmit = async (e) => {
@@ -614,6 +826,11 @@ ${btn("export", "Exportar JSON", "soft")}${btn("import", "Importar copia", "soft
     await persist();
     notice("Ajustes guardados");
   };
+  if (demoMode) {
+    $("#file").closest("section").innerHTML =
+      "<p>Los cambios de esta demo son temporales. Al recargar se reinicia la simulación.</p>";
+    return;
+  }
   $("#file").onchange = async (e) => {
     let file = e.target.files[0];
     if (!file) return;
@@ -676,6 +893,7 @@ function speak(t) {
   speechSynthesis.speak(u);
 }
 async function action(a, k) {
+  if (demoMode && ["import", "export"].includes(a)) return;
   let v = all.find((x) => x.id === k);
   switch (a) {
     case "home":
@@ -773,6 +991,12 @@ async function action(a, k) {
       );
       break;
     }
+    case "history":
+      historyView();
+      break;
+    case "toProgress":
+      progress();
+      break;
     case "retry": {
       let last = new Map(d.log.map((e) => [e.id, e.error]));
       let set = deck.filter((c) => last.get(c.id));
@@ -782,8 +1006,16 @@ async function action(a, k) {
     }
     case "back":
       library();
+      if (lastVerb) {
+        const row = Array.from(document.querySelectorAll(".line")).find(
+          (el) => el.dataset.k === lastVerb,
+        );
+        row?.focus();
+        lastVerb = "";
+      }
       break;
     case "detail":
+      lastVerb = k;
       detail(v);
       break;
     case "only":
